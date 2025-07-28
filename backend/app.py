@@ -579,7 +579,7 @@ def is_best_product_query(text: str) -> bool:
     return (
         ('best' in text or 'top' in text) and (
             'soap' in text or 'serum' in text or 'cream' in text or 'lotion' in text or
-            'body wash' in text or 'bodywash' in text or 'mascara' in text or 'product' in text
+            'body wash' in text or 'bodywash' in text or 'mascara' in text or 'moisturizer' in text or 'moisturiser' in text or 'moisturisers' in text or 'product' in text
         )
     )
 
@@ -1448,7 +1448,7 @@ def ask():
                 or re.search(r"\b(where\s+are\s+you\s+loc[a-z]*?(?:ted|tion)?|where\s+is\s+your\s+store|store\s+address|what\s+is\s+your\s+address|location)\b", user_q, re.IGNORECASE)
             )
             if location_intent:
-                answer = f"We're at {STORE_ADDRESS} in Yaba, Lagos. {get_store_status()} Need directions or pickup info?"
+                answer = f"We're at {STORE_ADDRESS} in Yaba, Lagos. {get_store_status()}"
                 raw_bot_text = answer
                 scrubbed = scrub_brands(raw_bot_text)
                 log_chat_to_csv(
@@ -1747,8 +1747,19 @@ def ask():
                     ],
                     "source": "special_cosrx_cream_quickpath"
                 })
+                # ── BRAND RECOMMENDATION QUICK PATH ───────────────────────────
+        if re.search(r"\b(what|which)\s+brands?\s+(do\s+you\s+)?recommend\b", normalized_query):
+            logger.info("[INFO] Brand recommendation quickpath used")
+            rec_brands = ["CeraVe", "COSRX", "Neutrogena", "The Ordinary", "Olay", "La Roche-Posay", "Nivea", "Black Opal"]
+            answer = "Here are some popular, well-reviewed brands our customers love:\n- " + "\n- ".join(rec_brands) + "\nLet me know if you’d like products from any of these brands."
+            return jsonify({
+                "answer": answer,
+                "products": [],
+                "source": "brand_recommendation_quickpath"
+            })
+
         # ── SPECIAL MEN PRODUCTS QUICK PATH ────────────────────────────────
-        if re.search(r"\bmen\b", normalized_query):
+        if re.search(r"\bmen(?:'s)?\b", normalized_query):
             logger.info("[PRODUCT_PATH] Special 'men' quickpath used")
             men_products = [
                 p for p in products
@@ -1893,15 +1904,53 @@ def ask():
                 ],
                 "source": "category_bodywash_exact"
             })
-        # ── CATEGORY QUICK PATH (e.g. "soaps", "moisturizer") ───────────────
+        # ── CATEGORY QUICK PATHS ──────────────────────────────────────────────
+        # MULTI-CATEGORY QUICKPATH: handle queries that mention 2+ generic categories
+        categories_in_q = [c for c in GENERIC_CATEGORY_TERMS if c in normalized_query]
+        categories_in_q = list(dict.fromkeys(categories_in_q))  # preserve order, dedupe
+        if len(categories_in_q) > 1:
+            logger.info(f"[PRODUCT_PATH] Multi-category quickpath for {categories_in_q}")
+            combined_products = []
+            sections = []
+            for cat in categories_in_q[:3]:
+                # fetch up to 3 per category
+                cat_products = category_aware_search(cat, k=10) or keyword_search(cat, k=10)
+                if not cat_products and cat in {"moisturizer", "moisturiser"}:
+                    for alt in ["cream", "lotion", "face cream"]:
+                        cat_products = keyword_search(alt, k=10)
+                        if cat_products:
+                            break
+                cat_products = _dedupe_by_title(cat_products)[:3]
+                combined_products.extend(cat_products)
+                if cat_products:
+                    titles = format_numbered_list([p.get("title", "") for p in cat_products])
+                    sections.append(f"{cat.title()}\n{titles}")
+            if combined_products:
+                last_results[session_id] = combined_products
+                answer_text = "Here are some options for the categories you asked about:\n\n" + "\n\n".join(sections)
+            else:
+                answer_text = "I couldn’t find matching products for those categories right now. Anything else I can help with?"
+            return jsonify({
+                "answer": answer_text,
+                "products": combined_products,
+                "source": "multi_category_quickpath"
+            })
+
+        # SINGLE CATEGORY QUICKPATH (e.g. "soaps", "moisturizer")
         # CATEGORY-CONTAINS QUICKPATH for generic categories (skip soap/soaps, handled above)
         for cat in GENERIC_CATEGORY_TERMS - {"soap", "soaps"}:
             if cat in normalized_query:
                 logger.info(f"[PRODUCT_PATH] Category quickpath via contains for '{cat}'")
                 # semantic fallback then keyword search
-                cat_products = category_aware_search(cat, k=15)
+                cat_products = category_aware_search(cat, k=20)
                 if not cat_products:
-                    cat_products = keyword_search(cat, k=15)
+                    cat_products = keyword_search(cat, k=20)
+                # If still empty for moisturizers, search common synonyms
+                if not cat_products and cat in {"moisturizer", "moisturiser"}:
+                    for alt in ["cream", "lotion", "face cream", "hydrating cream"]:
+                        cat_products = keyword_search(alt, k=20)
+                        if cat_products:
+                            break
                 random.shuffle(cat_products)  # Shuffle before deduplication/slicing
                 cat_products = _dedupe_by_title(cat_products)[:5]
                 last_results[session_id] = cat_products
@@ -2062,7 +2111,19 @@ def ask():
                 matched_products = find_products_by_text(matched_brand, limit=5)
             if matched_products:
                 titles = format_numbered_list([p.get("title","") for p in matched_products[:5]])
-                response = f"Yes, we carry {matched_brand.title()}. Here are {len(matched_products[:5])} items:\n{titles}\nWhich one interests you?"
+                # Check for additional generic categories in the same sentence (e.g. mascara)
+                extra_sections = []
+                extra_products = []
+                if any(word in normalized_query for word in ["mascara", "mascaras"]):
+                    mascara_prods = find_products_by_text("mascara", limit=5)
+                    if mascara_prods:
+                        extra_products.extend(mascara_prods)
+                        mascara_titles = format_numbered_list([p.get("title","") for p in mascara_prods])
+                        extra_sections.append(f"Mascaras\n{mascara_titles}")
+                response = f"Yes, we carry {matched_brand.title()}. Here are {len(matched_products[:5])} items:\n{titles}"
+                if extra_sections:
+                    response += "\n\nWe also have these options:\n\n" + "\n\n".join(extra_sections)
+                response += "\nWhich one interests you?"
                 logger.info(f"[PRODUCT_PATH] Brand CSV list intent returned {len(matched_products[:5])} items for '{matched_brand}'")
                 logger.info("[PRODUCT_PROCESS] " + " → ".join(_product_process_steps))
                 last_results[session_id] = matched_products[:5]

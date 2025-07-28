@@ -1214,7 +1214,9 @@ export default function Chatbot() {
     }
 
     // ── replace the typing bubble with a real one and stream ──
-    const cleanedAnswer = sanitizeText(answer) || '(no reply)';
+    const fallbackLink = `https://wa.me/2348189880899?text=${encodeURIComponent('Hi MamaTega! I have a question')}`;
+    const fallbackMsg = `We're busy at the moment. Need quicker help? [Chat on WhatsApp](${fallbackLink})`;
+    const cleanedAnswer = sanitizeText(answer || fallbackMsg);
     setMessages(prev => {
       const cleaned = prev.filter(m => !m.isTyping);
       return [
@@ -1312,7 +1314,7 @@ export default function Chatbot() {
               // Check cart once when widget opens
               checkCart();
             }}>
-              <span className="bubble-icon" aria-label="wave">{'\u{1F44B}'}</span>
+              <span className="bubble-icon" aria-label="lady with braids">{'👩‍🦱'}</span>
               <span className="bubble-text">{bubbleText}</span>
               {/* Notification badge */}
               {unreadCount > 0 && (
