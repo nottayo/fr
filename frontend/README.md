@@ -1,3 +1,8 @@
+# NOTE: The widgets are being split into two separate frontend projects for Vercel deployment:
+# - chatbot-widget-frontend
+# - dynamic-checkout-widget-frontend
+# Each will have its own build, deployment, and embed code.
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

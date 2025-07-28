@@ -241,68 +241,120 @@ function fuzzySearch(query, productsOverride = null, maxResults = 10) {
   const results = [];
   
   // If query is too short, return empty
-  if (queryClean.length < 2) return results;
   
-  // Get first 3 letters for prefix matching
-  const prefix = queryClean.substring(0, Math.min(3, queryClean.length));
+// Get first 3 letters for prefix matching
+const prefix = queryClean.substring(0, Math.min(3, queryClean.length));
   
-  // Load products from products_with_brands.json if not provided
-  let productsToSearch = productsOverride;
-  if (!productsToSearch) {
-    try {
-      const fs = require('fs');
-      const path = require('path');
-      const productsPath = path.join(__dirname, '../products_with_brands.json');
-      if (fs.existsSync(productsPath)) {
-        const data = fs.readFileSync(productsPath, 'utf-8');
-        productsToSearch = JSON.parse(data);
-        console.log(`[DEBUG] Loaded ${productsToSearch.length} products from products_with_brands.json for fuzzy search`);
-      } else {
-        console.log(`[DEBUG] products_with_brands.json not found, using provided products`);
-        productsToSearch = products || [];
-      }
-    } catch (error) {
-      console.log(`[DEBUG] Error loading products_with_brands.json: ${error.message}`);
-      productsToSearch = products || [];
-    }
-  }
+// Category-based filtering for specific product types (same as keywordSearch)
+const categoryMappings = {
+'soap': ['Body Soap', 'soap'],
+'soaps': ['Body Soap', 'soap'],
+'body soap': ['Body Soap'],
+'bar soap': ['Body Soap'],
+'liquid soap': ['Body Soap'],
+'cream': ['Day Cream', 'Night Cream', 'Face Cream', 'Body Cream', 'cream'],
+'creams': ['Day Cream', 'Night Cream', 'Face Cream', 'Body Cream', 'cream'],
+'lotion': ['Body Lotion', 'lotion'],
+'lotions': ['Body Lotion', 'lotion'],
+'serum': ['Serum'],
+'serums': ['Serum'],
+'cleanser': ['Cleanser'],
+'cleansers': ['Cleanser'],
+'moisturizer': ['Moisturizer'],
+'moisturizers': ['Moisturizer'],
+'toner': ['Toner'],
+'toners': ['Toner']
+};
   
-  for (const product of productsToSearch) {
-    const title = product.title ? product.title.toLowerCase() : '';
-    const brand = product.brand ? product.brand.toLowerCase() : '';
-    
-    // Check if title starts with the prefix
-    if (title.startsWith(prefix)) {
-      results.push({ product, score: 1.0, matchType: 'prefix' });
-    }
-    // Check if brand starts with the prefix
-    else if (brand && brand.startsWith(prefix)) {
-      results.push({ product, score: 0.9, matchType: 'brand_prefix' });
-    }
-    // Check if title contains the query
-    else if (title.includes(queryClean)) {
-      results.push({ product, score: 0.8, matchType: 'contains' });
-    }
-    // Check if brand contains the query
-    else if (brand && brand.includes(queryClean)) {
-      results.push({ product, score: 0.7, matchType: 'brand_contains' });
-    }
-    // Check for similar words (fuzzy matching)
-    else if (title.split(' ').some(word => word.startsWith(prefix))) {
-      results.push({ product, score: 0.6, matchType: 'word_prefix' });
-    }
-  }
+// Check if query matches a specific category
+let targetCategories = [];
+for (const [keyword, categories] of Object.entries(categoryMappings)) {
+if (queryClean.includes(keyword)) {
+targetCategories.push(...categories);
+break; // Use first match to avoid conflicts
+}
+}
   
-  // Sort by score and return top results
-  results.sort((a, b) => b.score - a.score);
-  const topResults = results.slice(0, maxResults).map(r => r.product);
+// Load products from products_with_brands.json if not provided
+let productsToSearch = productsOverride;
+if (!productsToSearch) {
+try {
+const fs = require('fs');
+const path = require('path');
+const productsPath = path.join(__dirname, '../products_with_brands.json');
+if (fs.existsSync(productsPath)) {
+const data = fs.readFileSync(productsPath, 'utf-8');
+productsToSearch = JSON.parse(data);
+console.log(`[DEBUG] Loaded ${productsToSearch.length} products from products_with_brands.json for fuzzy search`);
+} else {
+console.log(`[DEBUG] products_with_brands.json not found, using provided products`);
+productsToSearch = products || [];
+}
+} catch (error) {
+console.log(`[DEBUG] Error loading products_with_brands.json: ${error.message}`);
+productsToSearch = products || [];
+}
+}
   
-  console.log(`[DEBUG] Fuzzy search for "${query}" (prefix: "${prefix}") found ${topResults.length} results`);
-  if (topResults.length > 0) {
-    console.log(`[DEBUG] Top fuzzy results: ${topResults.map(p => p.title).join(', ')}`);
-  }
+for (const product of productsToSearch) {
+const title = product.title ? product.title.toLowerCase() : '';
+const brand = product.brand ? product.brand.toLowerCase() : '';
+const category = product.category ? product.category.toLowerCase() : '';
   
-  return topResults;
+let baseScore = 0;
+let matchType = '';
+  
+// Check if title starts with the prefix
+if (title.startsWith(prefix)) {
+baseScore = 1.0;
+matchType = 'prefix';
+}
+// Check if brand starts with the prefix
+else if (brand && brand.startsWith(prefix)) {
+baseScore = 0.9;
+matchType = 'brand_prefix';
+}
+// Check if title contains the query
+else if (title.includes(queryClean)) {
+baseScore = 0.8;
+matchType = 'contains';
+}
+// Check if brand contains the query
+else if (brand && brand.includes(queryClean)) {
+baseScore = 0.7;
+matchType = 'brand_contains';
+}
+// Check for similar words (fuzzy matching)
+else if (title.split(' ').some(word => word.startsWith(prefix))) {
+baseScore = 0.6;
+matchType = 'word_prefix';
+}
+  
+// If we found a match, check if it's in target categories for boost
+if (baseScore > 0) {
+let finalScore = baseScore;
+  
+// Boost score significantly if product is in target category
+if (targetCategories.length > 0 && targetCategories.some(tc => category.includes(tc.toLowerCase()))) {
+finalScore += 1.0; // Category boost
+matchType = 'category_' + matchType;
+console.log(`[DEBUG] Category boost applied to: ${product.title} (${category})`);
+}
+  
+results.push({ product, score: finalScore, matchType });
+}
+}
+  
+// Sort by score (highest first) and return top results
+results.sort((a, b) => b.score - a.score);
+const topResults = results.slice(0, maxResults).map(r => r.product);
+  
+console.log(`[DEBUG] Fuzzy search for "${query}" (prefix: "${prefix}") found ${topResults.length} results (category-aware)`);
+if (targetCategories.length > 0) {
+console.log(`[DEBUG] Target categories: ${targetCategories.join(', ')}`);
+}
+  
+return topResults;
 }
 
 // Helpers
@@ -353,22 +405,34 @@ function isProductIntent(text) {
 
 function getDynamicSuggestions(userQ) {
   const q = userQ.toLowerCase();
-  if (q.includes("soap")) return ["bar soap", "liquid soap", "moisturizing soap", "fragrance-free soap", "What ingredients does this soap have?"];
-  if (q.includes("brighten") || q.includes("brightening")) return ["skin brightening creams", "skin brightening serums", "best products for skin brightening", "What ingredients help with skin brightening?"];
-  if (q.includes("order") || q.includes("buy")) return ["What payment methods do you accept?", "How long does delivery take?", "Can I track my order?", "Do you deliver nationwide?"];
-  if (q.includes("delivery")) return ["What are your delivery options?", "How long does delivery take?", "Do you deliver nationwide?", "Can I track my delivery?"];
-  if (q.includes("brand")) return ["Do you sell this brand?", "Show me all brands", "Popular brands", "Best-selling brands"];
-  if (q.includes("skincare")) return ["best skincare for oily skin", "skincare for dry skin", "skincare routine", "What ingredients does this skincare have?"];
-  if (q.includes("makeup") || q.includes("best makeup brands")) return ["foundation", "concealer", "mascara", "lipstick", "blush", "eyeshadow"];
-  if (q.includes("foundation")) return ["liquid foundation", "powder foundation", "best foundation for oily skin", "best foundation for dry skin"];
-  if (q.includes("concealer")) return ["best concealer for dark circles", "liquid concealer", "stick concealer", "How do I apply concealer?"];
+  if (q.includes('soap')) return ['bar soap', 'liquid soap', 'moisturizing soap', 'fragrance-free soap', 'What ingredients does this soap have?'];
+  if (q.includes('brighten') || q.includes('brightening')) return ['skin brightening creams', 'skin brightening serums', 'best products for skin brightening', 'What ingredients help with skin brightening?'];
+  if (q.includes('order') || q.includes('buy')) return ['What payment methods do you accept?', 'How long does delivery take?', 'Can I track my order?', 'Do you deliver nationwide?'];
+  if (q.includes('delivery') || q.includes('deliver')) return ['What are your delivery options?', 'How long does delivery take?', 'Do you deliver nationwide?', 'Can I track my delivery?', 'What are your shipping rates?'];
+  if (q.includes('brand')) return ['Do you sell this brand?', 'Show me all brands', 'Popular brands', 'Best-selling brands'];
+  if (q.includes('skincare')) return ['best skincare for oily skin', 'skincare for dry skin', 'skincare routine', 'What ingredients does this skincare have?'];
+  if (q.includes('makeup') || q.includes('best makeup brands')) return ['foundation', 'concealer', 'mascara', 'lipstick', 'blush', 'eyeshadow'];
+  if (q.includes('foundation')) return ['liquid foundation', 'powder foundation', 'best foundation for oily skin', 'best foundation for dry skin'];
+  if (q.includes('concealer')) return ['best concealer for dark circles', 'liquid concealer', 'stick concealer', 'How do I apply concealer?'];
+  if (q.includes('return') || q.includes('refund')) return ['What is your return policy?', 'How do I request a refund?', 'Can I exchange a product?', 'What if my order is wrong?'];
+  if (q.includes('payment') || q.includes('pay')) return ['What payment methods do you accept?', 'Can I pay on delivery?', 'Is online payment secure?'];
+  if (q.includes('hours') || q.includes('open') || q.includes('close')) return ['What are your store hours?', 'Are you open now?', 'When do you close today?'];
+  if (q.includes('cream')) return ['moisturizing cream', 'brightening cream', 'anti-aging cream', 'best cream for dry skin'];
+  if (q.includes('serum')) return ['vitamin C serum', 'hyaluronic acid serum', 'best serum for dark spots', 'How do I use a serum?'];
+  if (q.includes('moisturizer') || q.includes('moisturiser')) return ['best moisturizer for oily skin', 'moisturizer for dry skin', 'fragrance-free moisturizer', 'What ingredients does this moisturizer have?'];
+  if (q.includes('acne')) return ['acne treatment', 'best products for acne', 'acne face wash', 'acne spot cream'];
+  if (q.includes('hair')) return ['hair growth products', 'shampoo', 'conditioner', 'best products for hair breakage'];
+  if (q.includes('body')) return ['body lotion', 'body wash', 'body scrub', 'best body care products'];
+  // Fallback suggestions
   return [
-    "What are the best products for skin brightening?",
-    "What are your store hours?",
-    "How can I order?",
-    "Do you sell this brand?",
-    "What ingredients does this product have?",
-    "What are your delivery options?"
+    'What are the best products for skin brightening?',
+    'What are your store hours?',
+    'How can I order?',
+    'Do you sell this brand?',
+    'What ingredients does this product have?',
+    'What are your delivery options?',
+    'What is your return policy?',
+    'What payment methods do you accept?'
   ];
 }
 
@@ -413,8 +477,75 @@ function keywordSearch(query, k = 3, productsOverride = null) {
   
   let results = [];
   
+  // Category-based filtering for specific product types
+  const categoryMappings = {
+    'soap': ['Body Soap', 'soap'],
+    'soaps': ['Body Soap', 'soap'],
+    'body soap': ['Body Soap'],
+    'bar soap': ['Body Soap'],
+    'liquid soap': ['Body Soap'],
+    'cream': ['Day Cream', 'Night Cream', 'Face Cream', 'Body Cream', 'cream'],
+    'creams': ['Day Cream', 'Night Cream', 'Face Cream', 'Body Cream', 'cream'],
+    'lotion': ['Body Lotion', 'lotion'],
+    'lotions': ['Body Lotion', 'lotion'],
+    'serum': ['Serum'],
+    'serums': ['Serum'],
+    'cleanser': ['Cleanser'],
+    'cleansers': ['Cleanser'],
+    'moisturizer': ['Moisturizer'],
+    'moisturizers': ['Moisturizer'],
+    'toner': ['Toner'],
+    'toners': ['Toner']
+  };
+  
+  // Check if query matches a specific category
+  let targetCategories = [];
+  for (const [keyword, categories] of Object.entries(categoryMappings)) {
+    if (queryLc.includes(keyword)) {
+      targetCategories.push(...categories);
+      break; // Use first match to avoid conflicts
+    }
+  }
+  
+  // If we have target categories, prioritize products from those categories
+  if (targetCategories.length > 0) {
+    console.log(`[DEBUG] Filtering by categories: ${targetCategories.join(', ')}`);
+    
+    // First, get exact category matches
+    const categoryMatches = productsToUse.filter(p => {
+      const category = (p.category || '').toLowerCase();
+      return targetCategories.some(tc => category.includes(tc.toLowerCase()));
+    });
+    
+    console.log(`[DEBUG] Found ${categoryMatches.length} products in target categories`);
+    
+    // Score category matches higher
+    for (const product of categoryMatches) {
+      const title = product.title.toLowerCase();
+      let score = 2.0; // High base score for category match
+      
+      // Boost score if title also contains query words
+      if (title.includes(queryLc)) {
+        score += 1.0; // Exact phrase match
+      } else {
+        for (const word of queryWords) {
+          if (title.includes(word)) {
+            score += 0.5; // Word match
+          }
+        }
+      }
+      
+      results.push({ product, score, matchType: 'category' });
+    }
+  }
+  
+  // Then add other matches with lower scores
   // First, try exact phrase match
-  let exactMatches = productsToUse.filter(p => p.title.toLowerCase().includes(queryLc));
+  let exactMatches = productsToUse.filter(p => {
+    const title = p.title.toLowerCase();
+    return title.includes(queryLc) && !results.some(r => r.product.title === p.title);
+  });
+  
   if (exactMatches.length > 0) {
     console.log(`[DEBUG] Found ${exactMatches.length} exact phrase matches`);
     results.push(...exactMatches.map(p => ({ product: p, score: 1.0, matchType: 'exact' })));
@@ -422,7 +553,11 @@ function keywordSearch(query, k = 3, productsOverride = null) {
   
   // Then try individual word matches
   for (const word of queryWords) {
-    const wordMatches = productsToUse.filter(p => p.title.toLowerCase().includes(word));
+    const wordMatches = productsToUse.filter(p => {
+      const title = p.title.toLowerCase();
+      return title.includes(word) && !results.some(r => r.product.title === p.title);
+    });
+    
     console.log(`[DEBUG] Found ${wordMatches.length} products containing word "${word}"`);
     
     for (const product of wordMatches) {
@@ -438,22 +573,20 @@ function keywordSearch(query, k = 3, productsOverride = null) {
   
   // Also check description and tags if available
   for (const product of productsToUse) {
+    if (results.some(r => r.product.title === product.title)) continue; // Skip if already added
+    
     const description = (product.description || '').toLowerCase();
     const tags = (product.tags || []).map(tag => tag.toLowerCase());
     
     for (const word of queryWords) {
       if (description.includes(word) || tags.some(tag => tag.includes(word))) {
-        const existingIndex = results.findIndex(r => r.product.title === product.title);
-        if (existingIndex >= 0) {
-          results[existingIndex].score += 0.3;
-        } else {
-          results.push({ product, score: 0.3, matchType: 'description' });
-        }
+        results.push({ product, score: 0.3, matchType: 'description' });
+        break; // Only add once per product
       }
     }
   }
   
-  // Sort by score and remove duplicates
+  // Sort by score (highest first) and remove duplicates
   results.sort((a, b) => b.score - a.score);
   const uniqueResults = [];
   const seenTitles = new Set();
@@ -466,7 +599,7 @@ function keywordSearch(query, k = 3, productsOverride = null) {
   }
   
   const finalResults = uniqueResults.slice(0, k);
-  console.log(`[DEBUG] Returning ${finalResults.length} results`);
+  console.log(`[DEBUG] Returning ${finalResults.length} results (category-filtered)`);
   
   return finalResults;
 }

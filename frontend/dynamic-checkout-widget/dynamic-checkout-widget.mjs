@@ -56,31 +56,14 @@ const DynamicCheckout = () => {
     }
     const existingCartId = localStorage.getItem("mamatega_cart_id");
     if (existingCartId) {
-      const backendUrl = 'https://nodejs-backend-6y9w8010b-tayos-projects-cec8e285.vercel.app';
+      const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+      const backendUrl = isLocal ? "http://localhost:5001" : "https://nodejs-backend-i0tlrhknz-tayos-projects-cec8e285.vercel.app";
       const fullCartUrl = `${backendUrl}/cart/${existingCartId}`;
       setCartUrl(fullCartUrl);
       setCartId(existingCartId);
     }
     const checkCart = () => {
-      fetch("/cart.js").then((res) => res.json()).then((cart) => {
-        const currentCartItems = cart.items || [];
-        const currentCartIds = currentCartItems.map((item) => item.id).sort();
-        const lastCartIds = lastCartState.map((item) => item.id).sort();
-        if (JSON.stringify(currentCartIds) !== JSON.stringify(lastCartIds)) {
-          setCartItems(currentCartItems);
-          setLastCartState(currentCartItems);
-          if (currentCartItems.length > 0) {
-            createOrUpdateCartPage(currentCartItems);
-          } else {
-            setCartUrl("");
-            setCartId("");
-          }
-        }
-      }).catch((error) => {
-        console.error("Error fetching cart:", error);
-      });
     };
-    checkCart();
     intervalRef.current = setInterval(checkCart, 3e4);
     return () => {
       if (intervalRef.current) {
@@ -88,55 +71,9 @@ const DynamicCheckout = () => {
       }
     };
   }, [lastCartState]);
-  const createOrUpdateCartPage = async (items) => {
-    if (items.length === 0) return;
-    setIsLoading(true);
-    try {
-      const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-      const API_URL = isLocalhost ? "http://localhost:5001/api/cart/create" : `http://${window.location.hostname}:5001/api/cart/create`;
-      const existingCartId = localStorage.getItem("mamatega_cart_id");
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          items,
-          existing_cart_id: existingCartId,
-          user_info: {
-            user_agent: navigator.userAgent,
-            timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-            source: "dynamic_checkout_widget",
-            referrer: window.location.href
-          }
-        })
-      });
-      if (response.ok) {
-        const cartData = await response.json();
-        setCartId(cartData.cart_id);
-        const isLocalhost2 = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-        const backendUrl = isLocalhost2 ? "http://localhost:5001" : `http://${window.location.hostname}:5001`;
-        const fullCartUrl = `${backendUrl}/cart/${cartData.cart_id}`;
-        setCartUrl(fullCartUrl);
-        localStorage.setItem("mamatega_cart_id", cartData.cart_id);
-        localStorage.setItem("mamatega_cart_expires", cartData.expires_at);
-        setCartExpiresAt(cartData.expires_at);
-      }
-    } catch (error) {
-      console.error("Error creating cart page:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const SHOPIFY_CART_PAGE = "https://shopmamatega.com/pages/add-to-cart";
   const handleCheckoutClick = () => {
-    if (cartUrl) {
-      window.open(cartUrl, "_blank");
-    } else if (cartItems.length > 0) {
-      createOrUpdateCartPage(cartItems);
-    }
-  };
-  const getTotalItems = () => {
-    return cartItems.reduce((total, item) => total + (item.quantity || 1), 0);
+    window.open(SHOPIFY_CART_PAGE, "_blank");
   };
   const getTimeRemaining = () => {
     const expiresAt = cartExpiresAt || localStorage.getItem("mamatega_cart_expires");
@@ -151,23 +88,18 @@ const DynamicCheckout = () => {
     if (isNaN(hours) || isNaN(minutes)) return null;
     return `${hours}h ${minutes}m`;
   };
-  const timeRemaining = getTimeRemaining();
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dynamic-checkout-container", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+  getTimeRemaining();
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dynamic-checkout-container", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "button",
     {
       className: "dynamic-checkout-btn",
       onClick: handleCheckoutClick,
-      disabled: isLoading,
-      title: cartUrl ? `Click to view cart page (Expires in: ${timeRemaining || "Unknown"})` : "Add items to cart first",
-      children: isLoading ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "loading-spinner", children: "⏳" }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      disabled: false,
+      title: "Go to Shopify Add to Cart page",
+      children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "checkout-icon", children: "🛒" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "checkout-text", children: [
-          getTotalItems(),
-          " items",
-          timeRemaining && timeRemaining !== "Expired" && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { fontSize: "11px", display: "block", opacity: 0.8 }, children: "Expires in 30 days" }),
-          !timeRemaining && cartItems.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { fontSize: "11px", display: "block", opacity: 0.8 }, children: "Click to create cart" })
-        ] })
-      ] })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "checkout-text", children: "Go to Cart Page" })
+      ]
     }
   ) });
 };
@@ -202,6 +134,3 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = { initDynamicCheckout: window.initDynamicCheckout };
 }
 //# sourceMappingURL=dynamic-checkout-widget.mjs.map
-
-
-

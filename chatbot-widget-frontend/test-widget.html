@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="Content-Language" content="en">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MamaTega Chatbot Widget Test">
+    <meta name="keywords" content="chatbot, AI, MamaTega, Unicode, UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MamaTega Chatbot Widget Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        p {
+            line-height: 1.6;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MamaTega Chatbot Widget Test</h1>
+        <p>This page tests the chatbot widget locally. The widget should appear in the bottom-right corner.</p>
+        <p>Backend URL: <code>http://localhost:5050</code></p>
+        <p>Widget files: <code>public/chatbot-widget.css</code> and <code>public/chatbot-widget.umd.js</code></p>
+    </div>
+
+    <!-- MamaTega AI Chatbot Widget -->
+    <script src="chatbot-widget.umd.js"></script>
+    <link rel="stylesheet" href="chatbot-widget.css">
+    <script>
+        // Wait for the widget to load
+        window.addEventListener('load', function() {
+            if (window.MamaTegaChatbot) {
+                console.log('Widget loaded successfully!');
+                window.MamaTegaChatbot.init({
+                    position: 'bottom-right',
+                    theme: 'dark'
+                });
+            } else {
+                console.error('Widget failed to load');
+            }
+        });
+    </script>
+</body>
+</html> 

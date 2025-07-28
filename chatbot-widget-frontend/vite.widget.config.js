@@ -1,21 +1,21 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-
+import path from 'path';
 export default defineConfig({
-  plugins: [react()],
-  define: {
-    'process.env.NODE_ENV': '"production"',
-    'process.env': '{}',
-    'process': '{}'
-  },
+  plugins: [
+    react({
+      jsxRuntime: 'classic', // Force classic runtime for React
+    })
+  ],
   build: {
     lib: {
-      entry: './src/components/widget-entry.jsx',
+      entry: path.resolve(__dirname, 'src/components/widget-entry.jsx'),
       name: 'MamaTegaChatbot',
       fileName: 'chatbot-widget',
       formats: ['umd'],
     },
     rollupOptions: {
+      // Make sure to externalize deps that shouldn't be bundled
       external: ['react', 'react-dom'],
       output: {
         globals: {
@@ -25,9 +25,16 @@ export default defineConfig({
       },
     },
     outDir: 'public',
-    emptyOutDir: true,
+    emptyOutDir: false,
+    minify: true,
   },
-}); 
+  define: {
+    'process.env.NODE_ENV': '"production"',
+  },
+  esbuild: {
+    jsx: 'react', // Force classic runtime for UMD compatibility
+  },
+});
 
 
 

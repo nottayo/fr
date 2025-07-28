@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import './Chatbot.css';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 const ALL_SUGGESTIONS = [
   "Any good serums for my skin?",
@@ -49,6 +50,16 @@ function getRandomSuggestions() {
 }
 
 const STATIC_WELCOME_MESSAGE = "Welcome to MamaTega Cosmetics! How can I help you today?";
+
+function formatBotText(text) {
+  if (!text) return text;
+  const lines = text.split('\n');
+  const isNumbered = lines.every(line => /^\d+\.\s/.test(line.trim()));
+  if (isNumbered) {
+    return lines.map(l => l.replace(/^\d+\.\s/, '- ')).join('\n');
+  }
+  return text.replace(/\n/g, '  \n'); // keep other breaks
+}
 
 export default function Chatbot() {
   const [input, setInput] = useState('');
@@ -110,66 +121,71 @@ export default function Chatbot() {
     if (checkCart.isRunning) return;
     checkCart.isRunning = true;
     
-    fetch('/cart.js')
-      .then(res => res.json())
-      .then(cart => {
-        const currentCartItems = cart.items || [];
-        const currentCartIds = currentCartItems.map(item => item.id).sort();
-        const lastCartIds = lastCartState.map(item => item.id).sort();
-        
-        // Check if cart actually changed
-        if (JSON.stringify(currentCartIds) !== JSON.stringify(lastCartIds)) {
-          // Find newly added items
-          const newItems = currentCartItems.filter(item => 
-            !lastCartState.some(lastItem => lastItem.id === item.id)
-          );
-          
-          // Find removed items
-          const removedItems = lastCartState.filter(item => 
-            !currentCartItems.some(currentItem => currentItem.id === item.id)
-          );
-          
-          // Update cart state
-          setLastCartState(currentCartItems);
-          setLastCartUpdateTime(Date.now());
-          
-          // Handle cart changes - always update immediately
-          if (newItems.length > 0) {
-            // Items were added
-            setCartItemsAdded(prev => [...prev, ...newItems]);
-            
-            // Always update bubble and cart message immediately
-            updateBubbleText(currentCartItems, newItems);
-            // Call async function without await to avoid blocking
-            updateExistingCartMessage(currentCartItems, newItems).catch(console.error);
-          } else if (removedItems.length > 0) {
-            // Items were removed
-            setCartItemsAdded(prev => prev.filter(item => 
-              !removedItems.some(removed => removed.id === item.id)
-            ));
-            
-            // Update bubble text for cart changes
-            updateBubbleText(currentCartItems);
-            // Call async function without await to avoid blocking
-            updateExistingCartMessage(currentCartItems, []).catch(console.error);
-          }
-          
-          // Store cart IDs in localStorage for persistence
-          localStorage.setItem('last_cart_ids', JSON.stringify(currentCartIds));
-        }
-      })
-      .catch(() => {
-        // If cart fetch fails, assume empty cart
-        setLastCartState([]);
-        setCartItemsAdded([]);
-        updateBubbleText([]);
-      })
-      .finally(() => {
-        // Reset the running flag after a short delay to prevent rapid successive calls
-        setTimeout(() => {
-          checkCart.isRunning = false;
-        }, 500);
-      });
+    // fetch('/cart.js') - Commented out for local development
+    //   .then(res => res.json())
+    //   .then(cart => {
+    //     const currentCartItems = cart.items || [];
+    //     const currentCartIds = currentCartItems.map(item => item.id).sort();
+    //     const lastCartIds = lastCartState.map(item => item.id).sort();
+    //     
+    //     // Check if cart actually changed
+    //     if (JSON.stringify(currentCartIds) !== JSON.stringify(lastCartIds)) {
+    //       // Find newly added items
+    //       const newItems = currentCartItems.filter(item => 
+    //         !lastCartState.some(lastItem => lastItem.id === item.id)
+    //       );
+    //       
+    //       // Find removed items
+    //       const removedItems = lastCartState.filter(item => 
+    //         !currentCartItems.some(currentItem => currentItem.id === item.id)
+    //       );
+    //       
+    //       // Update cart state
+    //       setLastCartState(currentCartItems);
+    //       setLastCartUpdateTime(Date.now());
+    //       
+    //       // Handle cart changes - always update immediately
+    //       if (newItems.length > 0) {
+    //         // Items were added
+    //         setCartItemsAdded(prev => [...prev, ...newItems]);
+    //         
+    //         // Always update bubble and cart message immediately
+    //         updateBubbleText(currentCartItems, newItems);
+    //         // Call async function without await to avoid blocking
+    //         updateExistingCartMessage(currentCartItems, newItems).catch(console.error);
+    //       } else if (removedItems.length > 0) {
+    //         // Items were removed
+    //         setCartItemsAdded(prev => prev.filter(item => 
+    //           !removedItems.some(removed => removed.id === item.id)
+    //         ));
+    //         
+    //         // Update bubble text for cart changes
+    //         updateBubbleText(currentCartItems);
+    //         // Call async function without await to avoid blocking
+    //         updateExistingCartMessage(currentCartItems, []).catch(console.error);
+    //       }
+    //       
+    //       // Store cart IDs in localStorage for persistence
+    //       localStorage.setItem('last_cart_ids', JSON.stringify(currentCartIds));
+    //     }
+    //   })
+    //   .catch(() => {
+    //     // If cart fetch fails, assume empty cart
+    //     setLastCartState([]);
+    //     setCartItemsAdded([]);
+    //     updateBubbleText([]);
+    //   })
+    //   .finally(() => {
+    //     // Reset the running flag after a short delay to prevent rapid successive calls
+    //     setTimeout(() => {
+    //       checkCart.isRunning = false;
+    //     }, 500);
+    //   });
+    
+    // For local development, just reset the running flag
+    setTimeout(() => {
+      checkCart.isRunning = false;
+    }, 500);
   };
   
 
@@ -321,18 +337,18 @@ export default function Chatbot() {
       setUnreadCount(0);
       
       // Immediately check cart when chat opens to get latest state
-      fetch('/cart.js')
-        .then(res => res.json())
-        .then(cart => {
-          const currentCartItems = cart.items || [];
-          setLastCartState(currentCartItems);
-          updateBubbleText(currentCartItems);
-        })
-        .catch(() => {
-          // If cart fetch fails, assume empty cart
-          setLastCartState([]);
-          updateBubbleText([]);
-        });
+      // fetch('/cart.js') - Commented out for local development
+      //   .then(res => res.json())
+      //   .then(cart => {
+      //     const currentCartItems = cart.items || [];
+      //     setLastCartState(currentCartItems);
+      //     updateBubbleText(currentCartItems);
+      //   })
+      //   .catch(() => {
+      //     // If cart fetch fails, assume empty cart
+      //     setLastCartState([]);
+      //     updateBubbleText([]);
+      //   });
       
       // Set up initial inactivity timeout when chat opens
       const initialInactivityTimer = setTimeout(() => {
@@ -870,48 +886,61 @@ export default function Chatbot() {
   // Function to handle shopping completion flow
   const handleShoppingComplete = () => {
     // Get current cart items for WhatsApp message
-    fetch('/cart.js')
-      .then(res => res.json())
-      .then(cart => {
-        const cartItems = cart.items || [];
-        const itemDetails = cartItems.map(item => 
-          `${item.quantity}x ${item.product_title} - $${(item.final_price / 100).toFixed(2)}`
-        ).join('\n');
-        const totalPrice = (cart.total_price / 100).toFixed(2);
-        
-        const whatsappMessage = `Hi! I'd like to complete my order:\n\n${itemDetails}\n\nTotal: $${totalPrice}\n\nCan you help me process this order?`;
-        const whatsappLink = `https://wa.me/2348189880899?text=${encodeURIComponent(whatsappMessage)}`;
-        const instagramLink = `https://www.instagram.com/mamategacosmeticsandspa/`;
-        
-        const orderOptions = `Great! How would you like to complete your order?\n\n**Choose your preferred method:**\n\n🛒 **Visit Store** - Come shop directly at our location\n📱 **[Order via WhatsApp](${whatsappLink})** - Complete order with payment\n📸 **Message on Instagram** - Order via Instagram DM\n\n**Store Hours:**\n• Monday–Saturday: 8:00 AM–8:00 PM\n• Sunday: 1:00 PM–7:00 PM\n\n*Note: Prices and product availability may change frequently as they are dynamic.*\n\nLet me know which option you prefer!`;
-        
-        setMessages(m => [
-          ...m,
-          {
-            type: 'bot',
-            text: orderOptions,
-            time: timeStamp(),
-            isOrderOptions: true,
-            cartItems: cartItems,
-            whatsappLink: whatsappLink,
-            instagramLink: instagramLink
-          }
-        ]);
-      })
-      .catch(() => {
-        // Fallback if cart fetch fails
-        const orderOptions = `Great! How would you like to complete your order?\n\n**Choose your preferred method:**\n\n🛒 **Visit Store** - Come shop directly at our location\n📱 **[Order via WhatsApp](https://wa.me/2348189880899)** - Complete order with payment\n📸 **Message on Instagram** - Order via Instagram DM\n\n**Store Hours:**\n• Monday–Saturday: 8:00 AM–8:00 PM\n• Sunday: 1:00 PM–7:00 PM\n\n*Note: Prices and product availability may change frequently as they are dynamic.*\n\nLet me know which option you prefer!`;
-        
-        setMessages(m => [
-          ...m,
-          {
-            type: 'bot',
-            text: orderOptions,
-            time: timeStamp(),
-            isOrderOptions: true
-          }
-        ]);
-      });
+    // fetch('/cart.js') - Commented out for local development
+    //   .then(res => res.json())
+    //   .then(cart => {
+    //     const cartItems = cart.items || [];
+    //     const itemDetails = cartItems.map(item => 
+    //       `${item.quantity}x ${item.product_title} - $${(item.final_price / 100).toFixed(2)}`
+    //     ).join('\n');
+    //     const totalPrice = (cart.total_price / 100).toFixed(2);
+    //     
+    //     const whatsappMessage = `Hi! I'd like to complete my order:\n\n${itemDetails}\n\nTotal: $${totalPrice}\n\nCan you help me process this order?`;
+    //     const whatsappLink = `https://wa.me/2348189880899?text=${encodeURIComponent(whatsappMessage)}`;
+    //     const instagramLink = `https://www.instagram.com/mamategacosmeticsandspa/`;
+    //     
+    //     const orderOptions = `Great! How would you like to complete your order?\n\n**Choose your preferred method:**\n\n🛒 **Visit Store** - Come shop directly at our location\n📱 **[Order via WhatsApp](${whatsappLink})** - Complete order with payment\n📸 **Message on Instagram** - Order via Instagram DM\n\n**Store Hours:**\n• Monday–Saturday: 8:00 AM–8:00 PM\n• Sunday: 1:00 PM–7:00 PM\n\n*Note: Prices and product availability may change frequently as they are dynamic.*\n\nLet me know which option you prefer!`;
+    //     
+    //     setMessages(m => [
+    //       ...m,
+    //       {
+    //         type: 'bot',
+    //         text: orderOptions,
+    //         time: timeStamp(),
+    //         isOrderOptions: true,
+    //         cartItems: cartItems,
+    //         whatsappLink: whatsappLink,
+    //         instagramLink: instagramLink
+    //       }
+    //     ]);
+    //   })
+    //   .catch(() => {
+    //     // Fallback if cart fetch fails
+    //     const orderOptions = `Great! How would you like to complete your order?\n\n**Choose your preferred method:**\n\n🛒 **Visit Store** - Come shop directly at our location\n📱 **[Order via WhatsApp](https://wa.me/2348189880899)** - Complete order with payment\n📸 **Message on Instagram** - Order via Instagram DM\n\n**Store Hours:**\n• Monday–Saturday: 8:00 AM–8:00 PM\n• Sunday: 1:00 PM–7:00 PM\n\n*Note: Prices and product availability may change frequently as they are dynamic.*\n\nLet me know which option you prefer!`;
+    //     
+    //     setMessages(m => [
+    //       ...m,
+    //       {
+    //         type: 'bot',
+    //         text: orderOptions,
+    //         time: timeStamp(),
+    //         isOrderOptions: true
+    //       }
+    //     ]);
+    //   });
+    
+    // For local development, use fallback order options
+    const orderOptions = `Great! How would you like to complete your order?\n\n**Choose your preferred method:**\n\n🛒 **Visit Store** - Come shop directly at our location\n📱 **[Order via WhatsApp](https://wa.me/2348189880899)** - Complete order with payment\n📸 **Message on Instagram** - Order via Instagram DM\n\n**Store Hours:**\n• Monday–Saturday: 8:00 AM–8:00 PM\n• Sunday: 1:00 PM–7:00 PM\n\n*Note: Prices and product availability may change frequently as they are dynamic.*\n\nLet me know which option you prefer!`;
+    
+    setMessages(m => [
+      ...m,
+      {
+        type: 'bot',
+        text: orderOptions,
+        time: timeStamp(),
+        isOrderOptions: true
+      }
+    ]);
   };
 
   const sendMessage = async (preset) => {
@@ -1402,16 +1431,45 @@ export default function Chatbot() {
                     {/* Only show MamaTega label for bot messages, and always show the message text below, but not for typing indicator */}
                     {msg.type === 'bot' && msg.isTyping && (
                       <span className="typing-dots">
-                        <span className="typing-dot"></span>
-                        <span className="typing-dot"></span>
-                        <span className="typing-dot"></span>
+                        <span className="typing-dot" />
+                        <span className="typing-dot" />
+                        <span className="typing-dot" />
                       </span>
                     )}
-                    {msg.type === 'bot' && !msg.isTyping && <div className={`bubble-label bot-label${isDark ? ' dark' : ''}`}>MamaTega</div>}
-                    {msg.type === 'bot' && !msg.isTyping && (msg.answer || msg.text) && (
+                    {msg.type === 'bot' && !msg.isTyping && (
+                      <>
+                        <div className={`bubble-label bot-label${isDark ? ' dark' : ''}`}>MamaTega</div>
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            a: ({ node, children, ...props }) => (
+                              <a
+                                {...props}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{
+                                  color: '#fff',
+                                  fontWeight: 600,
+                                  fontSize: 'inherit',
+                                  fontFamily: 'inherit',
+                                  textDecoration: 'underline',
+                                }}
+                              >
+                                {children}
+                              </a>
+                            ),
+                          }}
+                        >
+                          {formatBotText(msg.answer || msg.text)}
+                        </ReactMarkdown>
+                      </>
+                    )}
+                    {/* For user messages, show only the message text, no label */}
+                    {msg.type === 'user' && (
                       <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
                         components={{
-                          a: ({node, children, ...props}) => (
+                          a: ({ node, children, ...props }) => (
                             <a
                               {...props}
                               target="_blank"
@@ -1426,21 +1484,17 @@ export default function Chatbot() {
                             >
                               {children}
                             </a>
-                          )
+                          ),
                         }}
                       >
-                        {msg.answer || msg.text}
+                        {msg.text}
                       </ReactMarkdown>
                     )}
-                    {/* For user messages, show only the message text, no label */}
-                    {msg.type === 'user' && (
-                      <ReactMarkdown
-                        components={{
-                          a: ({node, children, ...props}) => (
-                            <a
-                              {...props}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                    {msg.type === 'bot' && msg.isTyping && (
+                      <span className="typing-dots">
+                        <span className="typing-dot"></span>
+                        <span className="typing-dot"></span>
+                    )}
                               style={{
                                 color: '#fff',
                                 fontWeight: 600,

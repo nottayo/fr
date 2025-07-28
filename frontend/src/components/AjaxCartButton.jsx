@@ -17,24 +17,24 @@ const AjaxCartButton = ({
   // Monitor cart changes
   useEffect(() => {
     const checkCart = () => {
-      fetch('/cart.js')
-        .then(res => res.json())
-        .then(cart => {
-          console.log('[AjaxCartButton] /cart.js response:', cart);
-          const currentCartItems = cart.items || [];
-          setCartItems(currentCartItems);
-          
-          // Create or update cart page if items exist
-          if (currentCartItems.length > 0) {
-            createOrUpdateCartPage(currentCartItems);
-          } else {
-            setCartUrl('');
-            setCartId('');
-          }
-        })
-        .catch(error => {
-          console.error('[AjaxCartButton] Error fetching cart:', error);
-        });
+      // fetch('/cart.js') - Commented out for local development
+      //   .then(res => res.json())
+      //   .then(cart => {
+      //     console.log('[AjaxCartButton] /cart.js response:', cart);
+      //     const currentCartItems = cart.items || [];
+      //     setCartItems(currentCartItems);
+      //     
+      //     // Create or update cart page if items exist
+      //     if (currentCartItems.length > 0) {
+      //       createOrUpdateCartPage(currentCartItems);
+      //     } else {
+      //       setCartUrl('');
+      //       setCartId('');
+      //     }
+      //   })
+      //   .catch(error => {
+      //     console.error('[AjaxCartButton] Error fetching cart:', error);
+      //   });
     };
 
     // Check cart immediately

@@ -1,6 +1,4 @@
 # Python backend (not needed for Vercel deployment)
-backend/
-backend-temp/
 
 # Node modules
 node_modules/
@@ -118,3 +116,4 @@ product_embeddings_with_brands.json
 
 
 
+.vercel

@@ -1,0 +1,1104 @@
+{
+  "default": [
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "test"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "What products do you have?"
+    },
+    {
+      "role": "assistant",
+      "content": "We have a variety of products available in our store. Some of our popular items include the \"What Acne? Balancing And Clarifying Toner,\" \"Whatsapp Body Spray,\" \"Dr. James What Is Green Mud Mask,\" and the \"Fisher-Price Whale Of A Tub.\" \n\nIf you're looking for skincare products, the \"What Acne? Balancing And Clarifying Toner\" is great for balancing and clarifying your skin. For a refreshing body spray, you might like the \"Whatsapp Body Spray.\" If you're into skincare masks, the \"Dr. James What Is Green Mud Mask\" could be a good option. And if you're shopping for baby products, the \"Fisher- Price Whale Of A Tub\" is a cute and functional choice. \n\nFeel free to let me know if you're interested in any specific product or if you need more recommendations!"
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today? If you have any questions or need product recommendations, feel free to let me know!"
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello again! It seems like we might be having a little chat loop. If you have any questions or need help with anything, just let me know. I'm here to assist you with anything you need!"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "For soap options, we have a variety of refreshing choices in our store. If you're looking for nourishing and uplifting body washes, we have the Soap And Glory Best Washes Uplifting Body Wash and the Soap And Glory Call Of Fruity Body Wash available. These are great options for a luxurious shower experience. If you prefer a hydrating body wash, you might enjoy the Soap And Glory Call Of Fruity Hydrating Body Wash as well. These products are designed to leave your skin feeling clean and refreshed. Let me know if you'd like more details on any of these options!"
+    }
+  ],
+  "chat_1753055715032_sq2b320vv": [
+    {
+      "role": "user",
+      "content": "wi need a product for dark knuckles"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm having trouble checking that for you right now. Let me connect you directly with our team who can help you better!\n\n[Click here to chat on WhatsApp](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%20about%3A%20wi%20need%20a%20product%20for%20dark%20knuckles%0A%0ACan%20you%20help%20me%20with%20this%3F)"
+    },
+    {
+      "role": "assistant",
+      "content": "Looking for help? Try 'What's good for mature skin?' or 'Which mask is best?' 🌸"
+    },
+    {
+      "role": "user",
+      "content": "i need something for dandruff"
+    },
+    {
+      "role": "assistant",
+      "content": "Want suggestions? Try 'What's good for blemishes?' or 'Which eye cream works?' 🎯"
+    },
+    {
+      "role": "user",
+      "content": "i need osmething for dandruff"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Hey there! How's it going? Need any help with something specific today, or just browsing around? 😊"
+    },
+    {
+      "role": "user",
+      "content": "in eed something for dandurdff"
+    },
+    {
+      "role": "assistant",
+      "content": "Oh, dandruff can be quite a nuisance, can't it? At MamaTega Cosmetics, we've got a couple of products that might just help you out. There's the \"Nizoral Anti-Dandruff Shampoo,\" which is quite popular. We also have \"Head & Shoulders Classic Clean Shampoo,\" which many folks find effective for keeping those flakes at bay. Hopefully, one of these can help you out! If you have more questions or need anything else, I'm here to chat."
+    },
+    {
+      "role": "user",
+      "content": "what else"
+    },
+    {
+      "role": "user",
+      "content": "???"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm sorry if I wasn't clear. For dealing with dandruff, we've got the \"Nizoral Anti-Dandruff Shampoo\" and \"Head & Shoulders Classic Clean Shampoo\" in our collection. If you were referring to something else or have more questions about what you've already asked, just let me know. I'm here to help! 😊"
+    },
+    {
+      "role": "user",
+      "content": "hu"
+    },
+    {
+      "role": "assistant",
+      "content": "Oops, my bad! I just meant to say that those are the two main dandruff-fighting shampoos we have at MamaTega Cosmetics. If you're looking for something specific or have any other questions, feel free to hit me up. I'm here for all your beauty needs!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    }
+  ],
+  "chat_1753056707923_vquaev9sa": [
+    {
+      "role": "assistant",
+      "content": "Looking for help? Try 'What's good for mature skin?' or 'Which mask is best?' 🌸"
+    },
+    {
+      "role": "user",
+      "content": "i need something for dandruff"
+    },
+    {
+      "role": "assistant",
+      "content": "Want suggestions? Try 'What's good for blemishes?' or 'Which eye cream works?' 🎯"
+    },
+    {
+      "role": "user",
+      "content": "i need osmething for dandruff"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Hey there! How's it going? Need any help with something specific today, or just browsing around? 😊"
+    },
+    {
+      "role": "user",
+      "content": "in eed something for dandurdff"
+    },
+    {
+      "role": "assistant",
+      "content": "Oh, dandruff can be quite a nuisance, can't it? At MamaTega Cosmetics, we've got a couple of products that might just help you out. There's the \"Nizoral Anti-Dandruff Shampoo,\" which is quite popular. We also have \"Head & Shoulders Classic Clean Shampoo,\" which many folks find effective for keeping those flakes at bay. Hopefully, one of these can help you out! If you have more questions or need anything else, I'm here to chat."
+    },
+    {
+      "role": "user",
+      "content": "what else"
+    },
+    {
+      "role": "user",
+      "content": "???"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm sorry if I wasn't clear. For dealing with dandruff, we've got the \"Nizoral Anti-Dandruff Shampoo\" and \"Head & Shoulders Classic Clean Shampoo\" in our collection. If you were referring to something else or have more questions about what you've already asked, just let me know. I'm here to help! 😊"
+    },
+    {
+      "role": "user",
+      "content": "hu"
+    },
+    {
+      "role": "assistant",
+      "content": "Oops, my bad! I just meant to say that those are the two main dandruff-fighting shampoos we have at MamaTega Cosmetics. If you're looking for something specific or have any other questions, feel free to hit me up. I'm here for all your beauty needs!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    }
+  ],
+  "chat_1753056731416_6zc14ine5": [
+    {
+      "role": "assistant",
+      "content": "Want suggestions? Try 'What's good for blemishes?' or 'Which eye cream works?' 🎯"
+    },
+    {
+      "role": "user",
+      "content": "i need osmething for dandruff"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Hey there! How's it going? Need any help with something specific today, or just browsing around? 😊"
+    },
+    {
+      "role": "user",
+      "content": "in eed something for dandurdff"
+    },
+    {
+      "role": "assistant",
+      "content": "Oh, dandruff can be quite a nuisance, can't it? At MamaTega Cosmetics, we've got a couple of products that might just help you out. There's the \"Nizoral Anti-Dandruff Shampoo,\" which is quite popular. We also have \"Head & Shoulders Classic Clean Shampoo,\" which many folks find effective for keeping those flakes at bay. Hopefully, one of these can help you out! If you have more questions or need anything else, I'm here to chat."
+    },
+    {
+      "role": "user",
+      "content": "what else"
+    },
+    {
+      "role": "user",
+      "content": "???"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm sorry if I wasn't clear. For dealing with dandruff, we've got the \"Nizoral Anti-Dandruff Shampoo\" and \"Head & Shoulders Classic Clean Shampoo\" in our collection. If you were referring to something else or have more questions about what you've already asked, just let me know. I'm here to help! 😊"
+    },
+    {
+      "role": "user",
+      "content": "hu"
+    },
+    {
+      "role": "assistant",
+      "content": "Oops, my bad! I just meant to say that those are the two main dandruff-fighting shampoos we have at MamaTega Cosmetics. If you're looking for something specific or have any other questions, feel free to hit me up. I'm here for all your beauty needs!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    }
+  ],
+  "chat_1753056949110_lrmbdb9ik": [
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Hey there! How's it going? Need any help with something specific today, or just browsing around? 😊"
+    },
+    {
+      "role": "user",
+      "content": "in eed something for dandurdff"
+    },
+    {
+      "role": "assistant",
+      "content": "Oh, dandruff can be quite a nuisance, can't it? At MamaTega Cosmetics, we've got a couple of products that might just help you out. There's the \"Nizoral Anti-Dandruff Shampoo,\" which is quite popular. We also have \"Head & Shoulders Classic Clean Shampoo,\" which many folks find effective for keeping those flakes at bay. Hopefully, one of these can help you out! If you have more questions or need anything else, I'm here to chat."
+    },
+    {
+      "role": "user",
+      "content": "what else"
+    },
+    {
+      "role": "user",
+      "content": "???"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm sorry if I wasn't clear. For dealing with dandruff, we've got the \"Nizoral Anti-Dandruff Shampoo\" and \"Head & Shoulders Classic Clean Shampoo\" in our collection. If you were referring to something else or have more questions about what you've already asked, just let me know. I'm here to help! 😊"
+    },
+    {
+      "role": "user",
+      "content": "hu"
+    },
+    {
+      "role": "assistant",
+      "content": "Oops, my bad! I just meant to say that those are the two main dandruff-fighting shampoos we have at MamaTega Cosmetics. If you're looking for something specific or have any other questions, feel free to hit me up. I'm here for all your beauty needs!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    }
+  ],
+  "chat_1753057712291_7z88nxcui": [
+    {
+      "role": "user",
+      "content": "in eed something for dandurdff"
+    },
+    {
+      "role": "assistant",
+      "content": "Oh, dandruff can be quite a nuisance, can't it? At MamaTega Cosmetics, we've got a couple of products that might just help you out. There's the \"Nizoral Anti-Dandruff Shampoo,\" which is quite popular. We also have \"Head & Shoulders Classic Clean Shampoo,\" which many folks find effective for keeping those flakes at bay. Hopefully, one of these can help you out! If you have more questions or need anything else, I'm here to chat."
+    },
+    {
+      "role": "user",
+      "content": "what else"
+    },
+    {
+      "role": "user",
+      "content": "???"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm sorry if I wasn't clear. For dealing with dandruff, we've got the \"Nizoral Anti-Dandruff Shampoo\" and \"Head & Shoulders Classic Clean Shampoo\" in our collection. If you were referring to something else or have more questions about what you've already asked, just let me know. I'm here to help! 😊"
+    },
+    {
+      "role": "user",
+      "content": "hu"
+    },
+    {
+      "role": "assistant",
+      "content": "Oops, my bad! I just meant to say that those are the two main dandruff-fighting shampoos we have at MamaTega Cosmetics. If you're looking for something specific or have any other questions, feel free to hit me up. I'm here for all your beauty needs!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    }
+  ],
+  "chat_1753057721649_55sozi9bo": [
+    {
+      "role": "user",
+      "content": "what else"
+    },
+    {
+      "role": "user",
+      "content": "???"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm sorry if I wasn't clear. For dealing with dandruff, we've got the \"Nizoral Anti-Dandruff Shampoo\" and \"Head & Shoulders Classic Clean Shampoo\" in our collection. If you were referring to something else or have more questions about what you've already asked, just let me know. I'm here to help! 😊"
+    },
+    {
+      "role": "user",
+      "content": "hu"
+    },
+    {
+      "role": "assistant",
+      "content": "Oops, my bad! I just meant to say that those are the two main dandruff-fighting shampoos we have at MamaTega Cosmetics. If you're looking for something specific or have any other questions, feel free to hit me up. I'm here for all your beauty needs!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "For soap options, we have a variety in our store catalog. We carry Soap And Glory Best Washes Uplifting Body Wash, Soap And Glory Call Of Fruity Body Wash, and other fantastic options. These products come in lovely scents and provide a refreshing feel. Let me know if you'd like more details on any of these! How can I assist you further today?"
+    }
+  ],
+  "chat_1753058334662_0wp2c7pjx": [
+    {
+      "role": "assistant",
+      "content": "I'm sorry if I wasn't clear. For dealing with dandruff, we've got the \"Nizoral Anti-Dandruff Shampoo\" and \"Head & Shoulders Classic Clean Shampoo\" in our collection. If you were referring to something else or have more questions about what you've already asked, just let me know. I'm here to help! 😊"
+    },
+    {
+      "role": "user",
+      "content": "hu"
+    },
+    {
+      "role": "assistant",
+      "content": "Oops, my bad! I just meant to say that those are the two main dandruff-fighting shampoos we have at MamaTega Cosmetics. If you're looking for something specific or have any other questions, feel free to hit me up. I'm here for all your beauty needs!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I help you today?"
+    }
+  ],
+  "chat_1753058343388_c73m1gk5a": [
+    {
+      "role": "assistant",
+      "content": "Oops, my bad! I just meant to say that those are the two main dandruff-fighting shampoos we have at MamaTega Cosmetics. If you're looking for something specific or have any other questions, feel free to hit me up. I'm here for all your beauty needs!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I help you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "When it comes to soap, we have a range of Soap And Glory products available in our store. Some of our popular options include Soap And Glory Best Washes Uplifting Body Wash, Soap And Glory Call Of Fruity Body Wash, and Soap And Glory Call Of Fruity Hydrating Body. These are great choices if you're looking for luxurious and refreshing body washes. Let me know if any of these catch your interest!"
+    }
+  ],
+  "chat_1753059106896_m2q7sgmki": [
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I help you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Hi there! How can I assist you today?"
+    }
+  ],
+  "chat_1753059121681_xajqndzs2": [
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I help you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Hi there! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "Got it! If you are looking for soap products, we have a variety in stock. We carry the Soap And Glory Best Washes Uplifting Body Wash, Soap And Glory Call Of Fruity Body Wash, and more. If you need further details or have a specific preference, feel free to let me know!"
+    }
+  ],
+  "chat_1753059308043_uofd11hyz": [
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I help you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Hi there! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "Got it! If you are looking for soap products, we have a variety in stock. We carry the Soap And Glory Best Washes Uplifting Body Wash, Soap And Glory Call Of Fruity Body Wash, and more. If you need further details or have a specific preference, feel free to let me know!"
+    },
+    {
+      "role": "user",
+      "content": "other brands?"
+    },
+    {
+      "role": "assistant",
+      "content": "We carry brands like Dove, Clinique, Nivea, Neutrogena, Olay, Softsoap, Maybelline, A Bonne Papaya Honey Cream Bar Soap, A Boone Yugurt Milk Cream Soap, Ellen, and more. Would you like to know about a specific one?"
+    },
+    {
+      "role": "user",
+      "content": "okay list 5 maybelline products"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure! We have several Maybelline products available at our store. Some of the Maybelline products we carry include Maybelline Fit Me Matte + Poreless Foundation, Maybelline Instant Age Rewind Eraser Dark Circles Concealer, Maybelline Lash Sensational Mascara, Maybelline SuperStay Matte Ink Liquid Lipstick, and Maybelline Instant Anti-Age Eraser Eye Concealer. Let me know if you need more information about any of these products!"
+    }
+  ],
+  "chat_1753059915927_wfviiod5e": [
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I help you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Hi there! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "Got it! If you are looking for soap products, we have a variety in stock. We carry the Soap And Glory Best Washes Uplifting Body Wash, Soap And Glory Call Of Fruity Body Wash, and more. If you need further details or have a specific preference, feel free to let me know!"
+    },
+    {
+      "role": "user",
+      "content": "other brands?"
+    },
+    {
+      "role": "assistant",
+      "content": "We carry brands like Dove, Clinique, Nivea, Neutrogena, Olay, Softsoap, Maybelline, A Bonne Papaya Honey Cream Bar Soap, A Boone Yugurt Milk Cream Soap, Ellen, and more. Would you like to know about a specific one?"
+    },
+    {
+      "role": "user",
+      "content": "okay list 5 maybelline products"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "lisr"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure! We have Maybelline New York Fit Me Matte + Poreless Foundation, Maybelline New York Instant Age Rewind Concealer, Maybelline New York Lash Sensational Mascara, Maybelline New York SuperStay Matte Ink Liquid Lipstick, and Maybelline New York Master Fix Setting + Perfecting Loose Powder. These are fantastic Maybelline products available in our store. Let me know if you need more details on any of these!"
+    }
+  ],
+  "chat_1753060494781_barbjnguv": [
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "Hi there! How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "Got it! If you are looking for soap products, we have a variety in stock. We carry the Soap And Glory Best Washes Uplifting Body Wash, Soap And Glory Call Of Fruity Body Wash, and more. If you need further details or have a specific preference, feel free to let me know!"
+    },
+    {
+      "role": "user",
+      "content": "other brands?"
+    },
+    {
+      "role": "assistant",
+      "content": "We carry brands like Dove, Clinique, Nivea, Neutrogena, Olay, Softsoap, Maybelline, A Bonne Papaya Honey Cream Bar Soap, A Boone Yugurt Milk Cream Soap, Ellen, and more. Would you like to know about a specific one?"
+    },
+    {
+      "role": "user",
+      "content": "okay list 5 maybelline products"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "lisr"
+    },
+    {
+      "role": "user",
+      "content": "?"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure! We have Maybelline New York Fit Me Matte + Poreless Foundation, Maybelline New York Instant Age Rewind Concealer, Maybelline New York Lash Sensational Mascara, Maybelline New York SuperStay Matte Ink Liquid Lipstick, and Maybelline New York Master Fix Setting + Perfecting Loose Powder. These are fantastic Maybelline products available in our store. Let me know if you need more details on any of these!"
+    },
+    {
+      "role": "user",
+      "content": "how about olay"
+    },
+    {
+      "role": "user",
+      "content": "?"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm having trouble checking that for you right now. Let me connect you directly with our team who can help you better!\n\n[Click here to chat on WhatsApp](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%20about%3A%20how%20about%20olay%0A%0ACan%20you%20help%20me%20with%20this%3F)"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm having trouble checking that for you right now. Let me connect you directly with our team who can help you better!\n\n[Click here to chat on WhatsApp](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%20about%3A%20%3F%0A%0ACan%20you%20help%20me%20with%20this%3F)"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    }
+  ],
+  "chat_1753060698358_kv7ylv2xt": [
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "Got it! If you are looking for soap products, we have a variety in stock. We carry the Soap And Glory Best Washes Uplifting Body Wash, Soap And Glory Call Of Fruity Body Wash, and more. If you need further details or have a specific preference, feel free to let me know!"
+    },
+    {
+      "role": "user",
+      "content": "other brands?"
+    },
+    {
+      "role": "assistant",
+      "content": "We carry brands like Dove, Clinique, Nivea, Neutrogena, Olay, Softsoap, Maybelline, A Bonne Papaya Honey Cream Bar Soap, A Boone Yugurt Milk Cream Soap, Ellen, and more. Would you like to know about a specific one?"
+    },
+    {
+      "role": "user",
+      "content": "okay list 5 maybelline products"
+    },
+    {
+      "role": "assistant",
+      "content": "If I can’t answer your question, you can reach out to us via WhatsApp by clicking [this link](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%3A%20soap) and we’ll help you right away!"
+    },
+    {
+      "role": "user",
+      "content": "lisr"
+    },
+    {
+      "role": "user",
+      "content": "?"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure! We have Maybelline New York Fit Me Matte + Poreless Foundation, Maybelline New York Instant Age Rewind Concealer, Maybelline New York Lash Sensational Mascara, Maybelline New York SuperStay Matte Ink Liquid Lipstick, and Maybelline New York Master Fix Setting + Perfecting Loose Powder. These are fantastic Maybelline products available in our store. Let me know if you need more details on any of these!"
+    },
+    {
+      "role": "user",
+      "content": "how about olay"
+    },
+    {
+      "role": "user",
+      "content": "?"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm having trouble checking that for you right now. Let me connect you directly with our team who can help you better!\n\n[Click here to chat on WhatsApp](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%20about%3A%20how%20about%20olay%0A%0ACan%20you%20help%20me%20with%20this%3F)"
+    },
+    {
+      "role": "assistant",
+      "content": "I'm having trouble checking that for you right now. Let me connect you directly with our team who can help you better!\n\n[Click here to chat on WhatsApp](https://wa.me/2348189880899?text=Hi%20MamaTega!%20I%20have%20a%20question%20about%3A%20%3F%0A%0ACan%20you%20help%20me%20with%20this%3F)"
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    },
+    {
+      "role": "user",
+      "content": "soap"
+    },
+    {
+      "role": "assistant",
+      "content": "Sorry, something went wrong. Please try again later."
+    }
+  ]
+}

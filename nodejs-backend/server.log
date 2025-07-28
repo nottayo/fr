@@ -13984,3 +13984,71 @@
 
 
 
+[2025-07-20T23:39:32.699Z] [INFO] GET /health 200 5ms
+[2025-07-20T23:39:32.700Z] [ANALYTICS] request {"method":"GET","url":"/health","status":200,"duration":5,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-20T23:39:36.287Z] [INFO] POST /ask 200 337ms
+[2025-07-20T23:39:36.287Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":337,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-20T23:42:24.456Z] [INFO] POST /ask 200 271ms
+[2025-07-20T23:42:24.456Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":271,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-20T23:49:32.496Z] [INFO] POST /ask 200 376ms
+[2025-07-20T23:49:32.496Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":376,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-20T23:50:11.497Z] [INFO] GET /health 200 1ms
+[2025-07-20T23:50:11.497Z] [ANALYTICS] request {"method":"GET","url":"/health","status":200,"duration":1,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-20T23:55:15.333Z] [INFO] POST /ask 200 289ms
+[2025-07-20T23:55:15.334Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":289,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:11:48.232Z] [INFO] POST /ask 200 289ms
+[2025-07-21T00:11:48.232Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":289,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:12:11.638Z] [INFO] POST /ask 200 214ms
+[2025-07-21T00:12:11.638Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":214,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:15:49.476Z] [INFO] POST /ask 200 333ms
+[2025-07-21T00:15:49.477Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":333,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:16:25.994Z] [INFO] POST /ask 200 255ms
+[2025-07-21T00:16:25.995Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":255,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:17:37.237Z] [INFO] POST /ask 200 261ms
+[2025-07-21T00:17:37.238Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":261,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:17:47.057Z] [INFO] POST /ask 200 243ms
+[2025-07-21T00:17:47.058Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":243,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:18:14.681Z] [INFO] POST /ask 200 211ms
+[2025-07-21T00:18:14.681Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":211,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:18:36.302Z] [INFO] POST /ask 200 222ms
+[2025-07-21T00:18:36.303Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":222,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:19:30.026Z] [INFO] POST /ask 200 245ms
+[2025-07-21T00:19:30.027Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":245,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:20:24.450Z] [INFO] POST /ask 200 196ms
+[2025-07-21T00:20:24.451Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":196,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:25:55.511Z] [INFO] POST /ask 200 1750ms
+[2025-07-21T00:25:55.512Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":1750,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:27:25.091Z] [INFO] POST /ask 200 2320ms
+[2025-07-21T00:27:25.092Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":2320,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:28:03.842Z] [INFO] POST /ask 200 23038ms
+[2025-07-21T00:28:03.842Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":23038,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:28:33.599Z] [INFO] POST /ask 200 1301ms
+[2025-07-21T00:28:33.599Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":1301,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:29:23.346Z] [INFO] POST /ask 200 41692ms
+[2025-07-21T00:29:23.347Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":41692,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:33:26.902Z] [INFO] POST /ask 200 1412ms
+[2025-07-21T00:33:26.902Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":1412,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:35:57.067Z] [INFO] POST /ask 200 1036ms
+[2025-07-21T00:35:57.068Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":1036,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:38:02.888Z] [INFO] POST /ask 200 1079ms
+[2025-07-21T00:38:02.889Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":1079,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:38:55.339Z] [INFO] POST /ask 200 667ms
+[2025-07-21T00:38:55.339Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":667,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:39:25.494Z] [INFO] POST /ask 200 22103ms
+[2025-07-21T00:39:25.495Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":22103,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:42:47.033Z] [INFO] POST /ask 200 2010ms
+[2025-07-21T00:42:47.033Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":2010,"ip":"::1","userAgent":"curl/8.7.1"}
+[2025-07-21T00:51:48.118Z] [INFO] POST /ask 200 1214ms
+[2025-07-21T00:51:48.119Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":1214,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:52:23.550Z] [INFO] POST /ask 200 21862ms
+[2025-07-21T00:52:23.551Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":21862,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:54:30.699Z] [INFO] POST /ask 200 1ms
+[2025-07-21T00:54:30.701Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":1,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T00:55:09.460Z] [INFO] POST /ask 200 1412ms
+[2025-07-21T00:55:09.461Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":1412,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T01:05:18.114Z] [INFO] POST /ask 200 2175ms
+[2025-07-21T01:05:18.115Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":2175,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T01:14:55.483Z] [INFO] POST /ask 200 682ms
+[2025-07-21T01:14:55.485Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":682,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}
+[2025-07-21T01:18:19.026Z] [INFO] POST /ask 200 656ms
+[2025-07-21T01:18:19.027Z] [ANALYTICS] request {"method":"POST","url":"/ask","status":200,"duration":656,"ip":"::1","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"}

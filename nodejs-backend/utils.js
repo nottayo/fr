@@ -1,10 +1,32 @@
 const fs = require('fs');
+const fsExtra = require('fs-extra');
 const path = require('path');
 const csvParse = require('csv-parse/sync');
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const csvWriter = require('csv-writer').createObjectCsvWriter;
 const CHAT_LOGS_FILE = path.join(__dirname, '../backend/chat_logs.csv');
 const CHAT_HISTORY_FILE = path.join(__dirname, 'chat_history.json');
+const { DateTime } = require('luxon');
+const STORE_HOURS = {
+  Monday:    { open: '08:00', close: '20:00' },
+  Tuesday:   { open: '08:00', close: '20:00' },
+  Wednesday: { open: '08:00', close: '20:00' },
+  Thursday:  { open: '08:00', close: '20:00' },
+  Friday:    { open: '08:00', close: '20:00' },
+  Saturday:  { open: '08:00', close: '20:00' },
+  Sunday:    { open: '13:00', close: '19:00' }
+};
+function getStoreStatus() {
+  const now = DateTime.now().setZone('Africa/Lagos');
+  const day = now.weekdayLong;
+  const hours = STORE_HOURS[day];
+  if (!hours) return 'Store hours not available.';
+  const open = DateTime.fromFormat(hours.open, 'HH:mm', { zone: 'Africa/Lagos' });
+  const close = DateTime.fromFormat(hours.close, 'HH:mm', { zone: 'Africa/Lagos' });
+  if (now < open) return `We open today at ${hours.open}.`;
+  if (now > close) return `We closed at ${hours.close} today.`;
+  return `Yes, we are open now! Today’s hours: ${hours.open}–${hours.close} (Africa/Lagos time).`;
+}
 
 const S3_BUCKET = process.env.S3_BUCKET || 'mamatega-chat-logs';
 const S3_REGION = process.env.S3_REGION || 'us-east-1';
@@ -65,8 +87,8 @@ async function loadProductEmbeddings(embedsPath) {
             console.warn("S3 loading not implemented yet, loading from local file");
         }
         
-        if (await fs.pathExists(embedsPath)) {
-            const data = await fs.readJson(embedsPath);
+        if (await fsExtra.pathExists(embedsPath)) {
+            const data = await fsExtra.readJson(embedsPath);
             return data;
         } else {
             console.warn(`Embeddings file not found: ${embedsPath}`);
@@ -81,8 +103,8 @@ async function loadProductEmbeddings(embedsPath) {
 // ── Load behavior rules ──
 async function loadBehaviorRules(rulesPath) {
     try {
-        if (await fs.pathExists(rulesPath)) {
-            const data = await fs.readJson(rulesPath);
+        if (await fsExtra.pathExists(rulesPath)) {
+            const data = await fsExtra.readJson(rulesPath);
             return data;
         } else {
             console.warn(`Behavior rules file not found: ${rulesPath}`);
@@ -308,13 +330,15 @@ function loadKnownBrands() {
       if (!row[0] || row[0].startsWith('#') || !row[0].trim()) continue;
       knownBrands.add(row[0].trim().toLowerCase());
     }
-  } else {
-    // Removed Brands.csv warning
   }
   return knownBrands;
 }
 
 const knownBrands = loadKnownBrands();
+function isKnownBrand(brand) {
+  if (!brand) return false;
+  return knownBrands.has(brand.trim().toLowerCase());
+}
 
 // Load carts on startup
 loadCartsFromStorage();
@@ -358,8 +382,8 @@ function extractBrandName(userQ, brands) {
 async function loadChatHistory(sessionId) {
   let allHistory = {};
   try {
-    if (await fs.pathExists(CHAT_HISTORY_FILE)) {
-      allHistory = await fs.readJson(CHAT_HISTORY_FILE);
+    if (await fsExtra.pathExists(CHAT_HISTORY_FILE)) {
+      allHistory = await fsExtra.readJson(CHAT_HISTORY_FILE);
     }
   } catch (e) {
     console.warn('[CHAT] Failed to load chat history:', e.message);
@@ -371,8 +395,8 @@ async function loadChatHistory(sessionId) {
 async function saveChatHistory(sessionId, history) {
   let allHistory = {};
   try {
-    if (await fs.pathExists(CHAT_HISTORY_FILE)) {
-      allHistory = await fs.readJson(CHAT_HISTORY_FILE);
+    if (await fsExtra.pathExists(CHAT_HISTORY_FILE)) {
+      allHistory = await fsExtra.readJson(CHAT_HISTORY_FILE);
     }
   } catch (e) {
     console.warn('[CHAT] Failed to load existing chat history:', e.message);
@@ -380,7 +404,7 @@ async function saveChatHistory(sessionId, history) {
   }
   allHistory[sessionId] = history;
   try {
-    await fs.writeJson(CHAT_HISTORY_FILE, allHistory, { spaces: 2 });
+    await fsExtra.writeJson(CHAT_HISTORY_FILE, allHistory, { spaces: 2 });
   } catch (e) {
     console.warn('[CHAT] Failed to save chat history:', e.message);
   }
@@ -391,8 +415,8 @@ const USER_PROFILE_FILE = path.join(__dirname, 'user_profiles.json');
 async function loadUserProfile(sessionId) {
   let allProfiles = {};
   try {
-    if (await fs.pathExists(USER_PROFILE_FILE)) {
-      allProfiles = await fs.readJson(USER_PROFILE_FILE);
+    if (await fsExtra.pathExists(USER_PROFILE_FILE)) {
+      allProfiles = await fsExtra.readJson(USER_PROFILE_FILE);
     }
   } catch (e) {
     console.warn('[PROFILE] Failed to load user profile:', e.message);
@@ -404,8 +428,8 @@ async function loadUserProfile(sessionId) {
 async function saveUserProfile(sessionId, profile) {
   let allProfiles = {};
   try {
-    if (await fs.pathExists(USER_PROFILE_FILE)) {
-      allProfiles = await fs.readJson(USER_PROFILE_FILE);
+    if (await fsExtra.pathExists(USER_PROFILE_FILE)) {
+      allProfiles = await fsExtra.readJson(USER_PROFILE_FILE);
     }
   } catch (e) {
     console.warn('[PROFILE] Failed to load existing user profiles:', e.message);
@@ -413,11 +437,85 @@ async function saveUserProfile(sessionId, profile) {
   }
   allProfiles[sessionId] = profile;
   try {
-    await fs.writeJson(USER_PROFILE_FILE, allProfiles, { spaces: 2 });
+    await fsExtra.writeJson(USER_PROFILE_FILE, allProfiles, { spaces: 2 });
   } catch (e) {
     console.warn('[PROFILE] Failed to save user profile:', e.message);
   }
 }
+
+const { LRUCache } = require('lru-cache');
+const embeddingCache = new LRUCache({ max: 1000 });
+let lastEmbedTime = 0;
+async function getCachedEmbedding(text, embedFn) {
+  if (embeddingCache.has(text)) return embeddingCache.get(text);
+  const now = Date.now();
+  if (now - lastEmbedTime < 1000) {
+    throw new Error('Embedding rate limit exceeded');
+  }
+  lastEmbedTime = now;
+  try {
+    const emb = await embedFn(text);
+    embeddingCache.set(text, emb);
+    return emb;
+  } catch (e) {
+    throw new Error('Embedding failed');
+  }
+}
+
+function isBestProductQuery(text) {
+  if (!text) return false;
+  return /best|top|recommended|most popular|most effective|most used/i.test(text);
+}
+function isAffirmativeOrNumber(text) {
+  if (!text) return false;
+  const lower = text.trim().toLowerCase();
+  if (["yes", "yeah", "yep", "sure", "ok", "okay", "alright", "affirmative", "correct", "absolutely", "certainly", "of course", "definitely", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"].includes(lower)) return true;
+  return /^\d+$/.test(lower);
+}
+const VAGUE_INPUTS = ["smh", "lol", "hmm", "idk", "???", "what", "help", "eh", "umm", "uh", "huh", "maybe", "not sure", "dunno", "whatever", "anything", "something"];
+function isVagueInput(text) {
+  if (!text) return true;
+  const lower = text.trim().toLowerCase();
+  return VAGUE_INPUTS.some(v => lower === v || lower.includes(v));
+}
+
+const contact_phrases = [
+  'contact', 'phone', 'whatsapp', 'call', 'reach you', 'how do i contact', 'how can i contact',
+  'instagram', 'ig', 'social', 'number', 'customer care', 'support', 'help line', 'email', 'address', 'location', 'where are you', 'find you', 'store address', 'store location', 'how do i reach', 'how can i reach'
+];
+function isContactRequest(text) {
+  if (!text) return false;
+  const lower = text.toLowerCase();
+  return contact_phrases.some(phrase => lower.includes(phrase));
+}
+
+async function retry(fn, max = 5) {
+  for (let i = 0; i < max; i++) {
+    try { return await fn(); }
+    catch (err) {
+      const jitter = Math.random() * 200;
+      const delay  = Math.min(2 ** i * 250 + jitter, 10_000);
+      await new Promise(r => setTimeout(r, delay));
+    }
+  }
+  throw new Error('exhausted retries');
+}
+
+const inFlight = new Map();
+function dedupe(key, fn) {
+  if (inFlight.has(key)) return inFlight.get(key);
+  const p = fn().finally(() => inFlight.delete(key));
+  inFlight.set(key, p);
+  return p;
+}
+
+const Database = require('better-sqlite3');
+const db = new Database('./embeds.sqlite');
+function* lazyVectors(limit = 50000) {
+  const stmt = db.prepare('SELECT id, vec FROM embeddings LIMIT ?');
+  for (const row of stmt.iterate(limit)) yield row;
+}
+module.exports.lazyVectors = lazyVectors;
 
 module.exports = {
   userCarts,
@@ -426,6 +524,7 @@ module.exports = {
   generateCartId,
   createCartPage,
   knownBrands,
+  isKnownBrand,
   logChatToCsv,
   uploadToS3,
   correctTypos,
@@ -434,7 +533,16 @@ module.exports = {
   loadChatHistory,
   saveChatHistory,
   loadUserProfile,
-  saveUserProfile
+  saveUserProfile,
+  CHAT_LOGS_FILE,
+  getStoreStatus,
+  getCachedEmbedding,
+  isBestProductQuery,
+  isAffirmativeOrNumber,
+  isVagueInput,
+  isContactRequest,
+  retry,
+  dedupe
 }; 
 
 

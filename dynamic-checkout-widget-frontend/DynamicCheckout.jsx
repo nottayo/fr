@@ -32,30 +32,30 @@ const DynamicCheckout = () => {
     }
     
     const checkCart = () => {
-      fetch('/cart.js')
-        .then(res => res.json())
-        .then(cart => {
-          const currentCartItems = cart.items || [];
-          const currentCartIds = currentCartItems.map(item => item.id).sort();
-          const lastCartIds = lastCartState.map(item => item.id).sort();
-          
-          // Check if cart actually changed
-          if (JSON.stringify(currentCartIds) !== JSON.stringify(lastCartIds)) {
-            setCartItems(currentCartItems);
-            setLastCartState(currentCartItems);
-            
-            // Create or update cart page if items exist
-            if (currentCartItems.length > 0) {
-              createOrUpdateCartPage(currentCartItems);
-            } else {
-              setCartUrl('');
-              setCartId('');
-            }
-          }
-        })
-        .catch(error => {
-          console.error('Error fetching cart:', error);
-        });
+      // fetch('/cart.js') - Commented out for local development
+      // .then(res => res.json())
+      // .then(cart => {
+      //   const currentCartItems = cart.items || [];
+      //   const currentCartIds = currentCartItems.map(item => item.id).sort();
+      //   const lastCartIds = lastCartState.map(item => item.id).sort();
+      //   
+      //   // Check if cart actually changed
+      //   if (JSON.stringify(currentCartIds) !== JSON.stringify(lastCartIds)) {
+      //     setCartItems(currentCartItems);
+      //     setLastCartState(currentCartItems);
+      //     
+      //     // Create or update cart page if items exist
+      //     if (currentCartItems.length > 0) {
+      //       createOrUpdateCartPage(currentCartItems);
+      //     } else {
+      //       setCartUrl('');
+      //       setCartId('');
+      //     }
+      //   }
+      // })
+      // .catch(error => {
+      //   console.error('Error fetching cart:', error);
+      // });
     };
 
     // Check cart immediately

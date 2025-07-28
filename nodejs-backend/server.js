@@ -1,110 +1,210 @@
+process.on('unhandledRejection', err => {
+  console.error('[UNHANDLED REJECTION]', err);
+});
+process.on('uncaughtException', err => {
+  console.error('[UNCAUGHT EXCEPTION]', err);
+});
+console.log('SERVER.JS LOADED');
+// --- Imports ---
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const fs = require('fs-extra');
 const path = require('path');
+// Node 18+ has fetch built-in
 require('dotenv').config();
-let fetch;
-(async () => {
-  fetch = (await import('node-fetch')).default;
-})();
+const Redis = require('ioredis');
+const redis = new Redis();
+const supabase = require('./supabase');
+const config = require('./config');
+const CircuitBreaker = require('opossum');
+const OpenAI = require('openai');
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const { retry, loadCartsFromStorage } = require('./utils');
+const { LRUCache } = require('lru-cache');
+const shortCache = new LRUCache({ max: 500 });
+const prom = require('prom-client');
+const tokenCounter = new prom.Counter({
+  name: 'openai_tokens_total',
+  help: 'Total OpenAI tokens used',
+  labelNames: ['model']
+});
+const crypto = require('crypto');
+const { RateLimiterRedis } = require('rate-limiter-flexible');
+const { createClient } = require('redis');
+const { z } = require('zod');
+const Env = z.object({
+  OPENAI_API_KEY: z.string().min(1),
+  SHOPIFY_ADMIN_API: z.string().min(1),
+  NODE_ENV: z.enum(['development', 'production', 'test'])
+}).parse(process.env);
+const { Unleash } = require('unleash-client');
+const pino = require('pino');
+const { v4: uuid } = require('uuid');
+const { isProductIntent } = require('./chat-reasoning');
+const { isBrandInStock, getProductsByBrand } = require('./readCatalogue');
+const Fuse = require('fuse.js');
+const { PRODUCTS, byBrand } = require('./readCatalogue');
+const fuse = new Fuse(PRODUCTS, {
+  keys: ['title', 'brand', 'slug'],
+  threshold: 0.3
+});
 
-const {
-  isProductIntent,
-  getDynamicSuggestions,
-  cleanAIReply,
-  semanticSearch,
-  keywordSearch,
-  products,
-  behaviorRules,
-  FINE_TUNED_MODEL,
-  openai,
-  isBrandQuery,
-  getBehaviorRulesForQuery,
-  getFAQAnswer,
-  getTrainingAnswer,
-  getFewShotExamples,
-  mergeProductResults
-} = require('./chat-reasoning');
+// --- Logging ---
+const log = pino({ level: 'info' });
 
-const {
-  userCarts,
-  loadCartsFromStorage,
-  saveCartsToStorage,
-  createCartPage,
-  logChatToCsv,
-  uploadToS3,
-  loadChatHistory,
-  saveChatHistory,
-  loadUserProfile,
-  saveUserProfile
-} = require('./utils');
+// --- Prometheus Metrics ---
 
-const { searchProducts, listBrands, getProductByHandle } = require('./shopify');
+// --- Caching for Short Prompts ---
+function cacheKey(msgs) {
+  return JSON.stringify(msgs);
+}
+async function cachedChat(msgs) {
+  const key = cacheKey(msgs);
+  if (shortCache.has(key)) return shortCache.get(key);
+  let resp;
+  try {
+    resp = await openai.chat.completions.create({ model: 'gpt-4o', messages: msgs });
+  } catch (e) {
+    if (e.status === 404 || (e.message && e.message.includes('model'))) {
+      // Fallback to gpt-3.5-turbo if gpt-4o is not available
+      resp = await openai.chat.completions.create({ model: 'gpt-3.5-turbo', messages: msgs });
+    } else {
+      throw e;
+    }
+  }
+  if (msgs.at(-1).content.length <= 30) shortCache.set(key, resp);
+  return resp;
+}
 
-const logger = require('./logger');
+// --- Redis Rate Limiter ---
+let rate;
+if (process.env.REDIS_URL) {
+  const { RateLimiterRedis } = require('rate-limiter-flexible');
+  const { createClient } = require('redis');
+  const redisClient = createClient({ url: process.env.REDIS_URL });
+  redisClient.connect();
+  rate = new RateLimiterRedis({
+    storeClient: redisClient,
+    keyPrefix: 'ask',
+    points: 20,
+    duration: 60,
+    execEvenly: false
+  });
+} else {
+  const { RateLimiterMemory } = require('rate-limiter-flexible');
+  rate = new RateLimiterMemory({ points: 20, duration: 60 });
+}
 
+async function rateLimit(req, res, next) {
+  if (process.env.NODE_ENV === 'development') return next();
+  try { await rate.consume(req.ip); next(); }
+  catch { res.status(429).send('Too many requests, cool down'); }
+}
+
+// --- Express App Setup ---
+const app = express();
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+
+// --- Correlation ID Middleware ---
+app.use((req, _res, next) => {
+  req.id = uuid();
+  req.start = Date.now();
+  next();
+});
+
+// --- Logging Middleware ---
+app.use((req, res, next) => {
+  res.on('finish', () => {
+    log.info({
+      trace_id: req.id,
+      method: req.method,
+      path: req.originalUrl,
+      status: res.statusCode,
+      dur_ms: Date.now() - req.start
+    });
+  });
+  next();
+});
+
+// --- HMAC Verify Middleware ---
+function verifyHMAC(req, res, next) {
+  console.log('verifyHMAC called');
+  if (process.env.NODE_ENV === 'development' || req.hostname === 'localhost' || req.hostname === '127.0.0.1') {
+    return next();
+  }
+  const sig = req.headers['x-signature'];
+  const body = JSON.stringify(req.body);
+  const hash = crypto.createHmac('sha256', process.env.FRONTEND_SECRET).update(body).digest('hex');
+  if (sig !== hash) return res.status(401).end('bad sig');
+  next();
+}
+
+// --- Rate Limit Middleware ---
+async function rateLimit(req, res, next) {
+  if (process.env.NODE_ENV === 'development') {
+    return next();
+  }
+  try {
+    await rate.consume(req.ip);
+    next();
+  } catch {
+    res.status(429).send('Too many requests, cool down');
+  }
+}
+
+// --- Metrics Endpoint ---
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', prom.register.contentType);
+  res.end(await prom.register.metrics());
+});
+
+// --- OpenAPI Endpoint ---
+app.get('/openapi.json', (req, res) => {
+  res.json({
+    openapi: '3.0.0',
+    info: { title: 'MamaTega Assistant API', version: '1.0.0' },
+    paths: {
+      '/ask': { post: { summary: 'Chat endpoint', responses: { '200': { description: 'OK' } } } }
+    }
+  });
+});
+
+// --- Models Endpoint ---
 const ALLOWED_MODELS = [
   'ft:gpt-3.5-turbo-0125:personal::BumeQqW6',
   'ft:gpt-3.5-turbo-0125:personal::BunGDkYK'
 ];
-
-const app = express();
-const PORT = process.env.PORT || 5001;
-const processStartTime = Date.now();
-
-// Load carts from storage on startup
-loadCartsFromStorage();
-
-// Middleware
-const ALLOWED_ORIGINS = [
-  'https://shopmamatega.com',
-  'https://frontend-ddxx6bhas-tayos-projects-cec8e285.vercel.app',
-  'http://localhost:3000'
-];
-
-app.use((req, res, next) => {
-  const origin = req.headers.origin;
-
-  // Reject unknown origins
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
-    return req.method === 'OPTIONS'
-      ? res.status(403).end()
-      : res.status(403).json({ error: 'Origin not allowed' });
-  }
-
-  // Whitelisted origin → set headers
-  if (origin) res.setHeader('Access-Control-Allow-Origin', origin);
-  res.setHeader('Vary', 'Origin');
-
-  // Short-circuit pre-flight
-  if (req.method === 'OPTIONS') {
-    return res
-      .status(204)
-      .setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
-      .setHeader(
-        'Access-Control-Allow-Headers',
-        'Content-Type, Cache-Control, Expires, Pragma, Authorization'
-      )
-      .setHeader('Access-Control-Max-Age', '86400') // 24 h
-      .end();
-  }
-
-  next();
+app.get('/models', (req, res) => {
+  res.json({ models: ALLOWED_MODELS });
 });
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
 
-// Serve static files
+// --- Cors Options ---
+const corsOptions = {
+  origin: [
+    'https://shopmamatega.com',
+    'https://frontend-ddxx6bhas-tayos-projects-cec8e285.vercel.app',
+    'http://localhost:3000'
+  ],
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Cache-Control', 'Expires', 'Pragma', 'Authorization'],
+  credentials: true,
+  preflightContinue: false,
+  optionsSuccessStatus: 204
+};
+app.use(cors(corsOptions));
+
+// --- Static Files ---
 app.use('/mama--tega.png', express.static(path.join(__dirname, '../mama--tega.png')));
 
-// Add request logging middleware
+// --- Request Logging Middleware ---
 app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
     const duration = Date.now() - start;
-    logger.info(`${req.method} ${req.originalUrl} ${res.statusCode} ${duration}ms`);
-    logger.analytics('request', {
+    log.info({
+      trace_id: req.id,
       method: req.method,
       url: req.originalUrl,
       status: res.statusCode,
@@ -195,6 +295,46 @@ function getNextBrands(sessionKey, allBrands, limit = 10) {
   return nextBrands;
 }
 
+// --- Helper for OpenAI call with retry and model fallback ---
+async function callOpenAIWithRetry(payload, retries = 2) {
+  const openai = require('openai');
+  let primary = process.env.OPENAI_MODEL || 'gpt-4o';
+  let fallback = 'gpt-3.5-turbo';
+  for (let i = 0; i <= retries; i++) {
+    try {
+      return await openai.chat.completions.create({ ...payload, model: primary });
+    } catch (err) {
+      const code = err?.status || err?.code;
+      if (i === retries || ![429, 500, 'rate_limit_exceeded'].includes(code)) {
+        if (primary !== fallback) {
+          // Try fallback model
+          try {
+            return await openai.chat.completions.create({ ...payload, model: fallback });
+          } catch (err2) {
+            throw err2;
+          }
+        }
+        throw err;
+      }
+      await new Promise(r => setTimeout(r, 800 * (i + 1)));
+    }
+  }
+}
+
+// Hybrid search using Supabase
+async function supabaseSearch(query, embedding) {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) return null;
+  const { data, error } = await supabase.rpc('hybrid_product_search', {
+    query_text: query,
+    query_embedding: embedding
+  });
+  if (error) {
+    console.error('[Supabase Search Error]', error);
+    return null;
+  }
+  return data;
+}
+
 // ─────────────────────────────────────────────────────────────
 // API Endpoints
 // ─────────────────────────────────────────────────────────────
@@ -203,327 +343,78 @@ function getNextBrands(sessionKey, allBrands, limit = 10) {
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
-// Metrics endpoint
-app.get('/metrics', (req, res) => {
-  const uptimeSeconds = Math.floor((Date.now() - processStartTime) / 1000);
-  // For demo, active sessions = 0 (can be improved)
-  res.json({ uptime_seconds: uptimeSeconds, active_sessions: 0 });
-});
-// OpenAPI endpoint
-app.get('/openapi.json', (req, res) => {
-  res.json({
-    openapi: '3.0.0',
-    info: { title: 'MamaTega Assistant API', version: '1.0.0' },
-    paths: {
-      '/ask': { post: { summary: 'Chat endpoint', responses: { '200': { description: 'OK' } } } }
-    }
-  });
-});
-// Models endpoint
-app.get('/models', (req, res) => {
-  res.json({ models: ALLOWED_MODELS });
+
+// --- Blue-Green Healthz Endpoint ---
+app.get('/healthz', async (_req, res) => {
+  try {
+    const t0 = Date.now();
+    await openai.models.list({ timeout: 2000 });
+    return res.json({ ok: true, upstream_ms: Date.now() - t0 });
+  } catch {
+    return res.status(503).json({ ok: false });
+  }
 });
 
 // Main AI chat endpoint (mocked for now)
-app.post('/ask', async (req, res) => {
+app.post('/ask', rateLimit, async (req, res) => {
   try {
-    console.log('[ASK] Request received:', { 
-      hasPrompt: !!req.body.prompt, 
-      hasHistory: !!req.body.history,
-      bodyKeys: Object.keys(req.body)
-    });
-    
-    const { prompt = '', history = [], model, name, nameAskedBefore, sessionId, chatId } = req.body;
-    const userQ = prompt.trim();
-    if (!userQ) return res.status(400).json({ error: 'No prompt received' });
-    
-    // Check critical environment variables
-    console.log('[ASK] Checking env vars:', {
-      hasOpenAI: !!process.env.OPENAI_API_KEY,
-      hasShopifyAdmin: !!process.env.SHOPIFY_ADMIN_API,
-      hasStorefront: !!process.env.SHOPIFY_STOREFRONT_TOKEN
-    });
-    const sessionKey = sessionId || chatId || 'default';
-    const products = await require('./chat-reasoning').productsPromise;
-    const { loadChatHistory, saveChatHistory, loadUserProfile, saveUserProfile } = require('./utils');
-    let userProfile = await loadUserProfile(sessionKey); // Ensure userProfile is always defined early
-    // Helper to get unique brands
-    function getUniqueBrands(products, limit = 20) {
-      const brandSet = new Set();
-      for (const p of products) {
-        if (p.brand && p.brand.trim()) brandSet.add(p.brand.trim());
-        else if (p.title) {
-          const titleWords = p.title.split(' ');
-          if (titleWords.length > 0) brandSet.add(titleWords[0].trim());
-        }
-        if (brandSet.size >= limit) break;
+    // Build messages array from history + prompt, or from messages
+    let messages = req.body.messages;
+    if (!messages && Array.isArray(req.body.history)) {
+      messages = [...req.body.history];
+      if (req.body.prompt) {
+        messages.push({ role: 'user', content: req.body.prompt });
       }
-      return Array.from(brandSet).slice(0, limit);
     }
-    // Detect brand-listing queries
-    const brandListPatterns = [
-      /list\s*\d*\s*brands/i,
-      /show me all brands/i,
-      /what brands do you (carry|have|sell|stock|offer)/i,
-      /brands (available|in stock|you have|you carry|you sell)/i,
-      /brands for [a-z ]+/i,
-      /brands\?/i,
-      /brand list/i,
-      /brands are there/i,
-      /brands you stock/i,
-      /brands you offer/i,
-      /brands you recommend/i,
-      /what brands/i
-    ];
-    const isBrandListQuery = brandListPatterns.some(p => p.test(userQ));
-    if (isBrandListQuery) {
-      const brands = getUniqueBrands(products, 20);
-      const brandSentence = brands.length > 0
-        ? `We carry brands like ${brands.slice(0, 10).join(', ')}${brands.length > 10 ? ', and more' : ''}. Would you like to know about a specific one?`
-        : "I'm sorry, I couldn't find any brands in our catalog right now.";
-      return res.json({
-        answer: brandSentence,
-        results: brands,
-        suggestions: require('./chat-reasoning').getDynamicSuggestions(userQ)
-      });
+    if (!messages && req.body.prompt) {
+      messages = [{ role: 'user', content: req.body.prompt }];
     }
-    // Detect specific brand queries (e.g., 'do you carry [brand]?')
-    const brandQueryMatch = userQ.match(/(?:do you (?:carry|sell|stock|have)\s+)([a-z0-9&+.'\- ]+)/i);
-    if (brandQueryMatch) {
-      const brandToCheck = brandQueryMatch[1].trim().toLowerCase();
-      const brands = getUniqueBrands(products, 1000).map(b => b.toLowerCase());
-      const found = brands.some(b => b === brandToCheck || b.includes(brandToCheck) || brandToCheck.includes(b));
-      if (found) {
-        return res.json({
-          answer: `Yes, we carry ${brandToCheck.charAt(0).toUpperCase() + brandToCheck.slice(1)}! Would you like to see some products?`,
-          results: products.filter(p => (p.brand || p.title).toLowerCase().includes(brandToCheck)).slice(0, 5),
-          suggestions: require('./chat-reasoning').getDynamicSuggestions(userQ)
-        });
-      } else {
-        // Check if user said yes to connect
-        const lastUserTurn = history.length > 0 ? history[history.length - 1].content.toLowerCase() : '';
-        if (lastUserTurn.includes('yes') || userQ.toLowerCase().includes('yes')) {
-          const waNumber = process.env.WHATSAPP_NUMBER || '2348189880899';
-          const waUrl = `https://wa.me/${waNumber}?text=Hi%20MamaTega!%20I%20have%20a%20question%20about%20a%20brand.`;
+    // Filter out invalid messages
+    messages = messages.filter(
+      m => m && typeof m.role === 'string' && typeof m.content === 'string' && m.content.trim() !== ''
+    );
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({ error: 'No valid messages provided' });
+    }
+    const sessionId = req.body.sessionId;
+    // --- Fuzzy product/brand check logic ---
+    const lastUserMsg = messages.slice().reverse().find(m => m.role === 'user');
+    if (lastUserMsg) {
+      const prompt = lastUserMsg.content.toLowerCase();
+      const carryRegex = /(do you (sell|carry|stock)|have you).*?\b([\w\s'-]{2,})\b/;
+      const match = prompt.match(carryRegex);
+      if (match) {
+        const query = match[3].trim();
+        const hits  = fuse.search(query).filter(h => h.item.available === true || h.item.available === 'true');
+        if (hits.length) {
+          const examples = hits.slice(0,5).map(h => `• ${h.item.title}`).join('\n');
           return res.json({
-            answer: `Great! You can chat with a team member on WhatsApp here: Link`,
-            results: [],
-            suggestions: require('./chat-reasoning').getDynamicSuggestions(userQ),
-            whatsappUrl: waUrl
+            answer: `Yes – we currently have:\n${examples}\n\nWant me to reserve any for you? 😊`
           });
         }
-        return res.json({
-          answer: `I couldn't find ${brandToCheck.charAt(0).toUpperCase() + brandToCheck.slice(1)} in our online catalog, but we might have it in-store. Would you like to connect with a team member on WhatsApp?`,
-          results: [],
-          suggestions: require('./chat-reasoning').getDynamicSuggestions(userQ)
-        });
+        // Else fall through, but tell GPT we don’t have it:
+        messages.unshift({ role: 'system', content: `We do NOT stock "${query}". If user asks for it, offer alternatives.` });
       }
     }
-    // WhatsApp handoff after fallback for any product/brand fallback
-    const lastBotMsg = history.length > 0 ? (history[history.length - 1].content || history[history.length - 1].text || '') : '';
-    if (userQ.trim().toLowerCase() === 'yes' && lastBotMsg && lastBotMsg.toLowerCase().includes('connect with a team member')) {
-      const waNumber = process.env.WHATSAPP_NUMBER || '2348189880899';
-      const waUrl = `https://wa.me/${waNumber}?text=Hi%20MamaTega!%20I%20have%20a%20question%20about%20a%20product.`;
-      return res.json({
-        answer: `Great! You can chat with a team member on WhatsApp here: Link`,
-        results: [],
-        suggestions: require('./chat-reasoning').getDynamicSuggestions(userQ),
-        whatsappUrl: waUrl
-      });
-    }
-    // Only run product search if the last user message is a product/brand query
-    let mergedProducts = [];
-    if (isProductIntent(userQ)) {
-      // 1. Run semantic search for product/brand queries
-      const k = 10;
-      const semanticSearch = require('./chat-reasoning').semanticSearch;
-      let topProducts = [];
-      if (semanticSearch && typeof semanticSearch === 'function') {
-        try {
-          topProducts = await semanticSearch(userQ, k, products);
-        } catch (e) {
-          topProducts = [];
-        }
-      }
-      
-      // If user asks for "other types", find more diverse products
-      const userQLower = userQ.toLowerCase();
-      if (userQLower.includes('other') || userQLower.includes('types') || userQLower.includes('more') || userQLower.includes('different')) {
-        // Get a broader range of products for "other types" queries
-        const diverseProducts = products.slice(0, 20); // Get first 20 products for variety
-        topProducts = [...topProducts, ...diverseProducts];
-      }
-      
-      // Always call Shopify API for live product search
-      let shopifyProducts = [];
-      try {
-        shopifyProducts = await searchProducts(userQ, k);
-      } catch (e) {
-        shopifyProducts = [];
-      }
-      // Merge and deduplicate results (by title + handle)
-      const seen = new Set();
-      mergedProducts = [];
-      for (const p of [...topProducts, ...shopifyProducts]) {
-        const key = (p.handle || p.title).toLowerCase();
-        if (!seen.has(key)) {
-          mergedProducts.push(p);
-          seen.add(key);
-        }
-      }
-    }
-    // 2. Build system prompt with store info and rules
-    let systemPrompt = `You are a helpful MamaTega beauty assistant. Be warm, friendly, and conversational - like talking to a friend.
-
-IMPORTANT RULES:
-1. ONLY recommend products that are actually available in our store catalog. Do NOT suggest products we don't carry.
-2. Do NOT make false claims about shipping. For shipping questions, tell customers to ask the store directly as shipping is determined at the store level.
-3. Do NOT provide false store addresses. We are located at Tejuosho Ultra Modern Shopping Centre, Mosque Plaza, Yaba, Lagos.
-4. Do NOT suggest unrelated products. Only recommend products that directly match the customer's request.
-5. If you cannot find a specific product, be honest and say you don't have it, don't make up alternatives.
-6. For WhatsApp links, simply say "You can reach us via WhatsApp" without providing a link.
-7. Be conversational but accurate - don't make up information.
-8. Do NOT suggest products unless the customer specifically asks for product recommendations.
-9. If the customer asks a general question (like "soaps"), mention ALL relevant products you find in our catalog, not just the first few.
-10. Do NOT generate random product suggestions or alternatives.
-11. NEVER generate clickable links for products or contact info. Only mention product titles.
-12. NEVER use markdown links, HTML links, or any form of clickable links in your responses.
-13. NEVER include URLs, website addresses, or any form of links in your responses.
-14. NEVER use bullet points, numbered lists, or any form of list formatting. Write in natural, flowing paragraphs.
-15. When mentioning products, be comprehensive and mention all relevant products found, not just a limited selection.
-16. Write responses as if you're typing naturally - use casual language, include natural pauses, and make it feel conversational.
-17. NEVER format products as numbered lists (1. 2. 3.) or bullet points. Mention them naturally in flowing paragraphs.
-18. Make responses feel like a real person typing - not like an AI generating text instantly.
-19. Use natural transitions between topics and products - don't just list them.
-
-Only mention each product once in your answer. Do NOT repeat the product list after you have already described the products. If you mention products in your answer, do not list them again at the end.`;
-    // 3. Inject top N merged products or fallback into the prompt as context
-    let productList = '';
-    if (isProductIntent(userQ) && mergedProducts && mergedProducts.length > 0) {
-      // Show more products - up to 8 instead of just 3
-      const productsToShow = Math.min(mergedProducts.length, 8);
-      productList = mergedProducts.slice(0, productsToShow).map((p, i) => `${p.title}\n${p.description ? p.description.substring(0, 200) : ''}`).join('\n\n');
-      console.log(`[DEBUG] Found ${mergedProducts.length} products for query: "${userQ}"`);
-      console.log(`[DEBUG] Showing ${productsToShow} products: ${mergedProducts.slice(0, productsToShow).map(p => p.title).join(', ')}`);
-    } else if (isProductIntent(userQ)) {
-      productList = 'No matching products found.';
-      console.log(`[DEBUG] No products found for query: "${userQ}"`);
-    }
-    if (productList) {
-      systemPrompt += `\n\nRelevant Products:\n${productList}`;
-      console.log(`[DEBUG] Final system prompt length: ${systemPrompt.length} characters`);
-      console.log(`[DEBUG] Product list being sent to AI:\n${productList}`);
-    }
-    // Persistent chat history
-    let storedHistory = [];
+    // --- End fuzzy product/brand check logic ---
+    let answer;
     try {
-      const loadedHistory = await loadChatHistory(sessionKey);
-      storedHistory = Array.isArray(loadedHistory) ? loadedHistory : [];
+      answer = await openai.chat.completions.create({ model: 'gpt-4o', messages });
     } catch (e) {
-      console.warn('[ASK] Failed to load chat history:', e.message);
-      storedHistory = [];
+      // Fallback to gpt-3.5-turbo if gpt-4o is not available
+      answer = await openai.chat.completions.create({ model: 'gpt-3.5-turbo', messages });
     }
-    let updatedHistory = [];
-    if (Array.isArray(history) && history.length > storedHistory.length) {
-      updatedHistory = [...history];
-    } else if (Array.isArray(storedHistory)) {
-      updatedHistory = [...storedHistory];
-    } else {
-      updatedHistory = [];
-    }
-    // Append the new user message
-    updatedHistory.push({ role: 'user', content: userQ });
-    // Advanced context handling: summarize long conversations
-    let summary = '';
-    if (updatedHistory.length > 10) {
-      // Use OpenAI to generate a summary of the conversation so far
-      const summaryPrompt = [
-        { role: 'system', content: 'Summarize the following conversation between a user and MamaTega Assistant in 2-3 sentences. Focus on the user\'s needs, preferences, and any unresolved questions.' },
-        ...updatedHistory.slice(0, -6) // summarize all but the last 6 turns
-      ];
-      try {
-        const summaryResp = await openai.chat.completions.create({
-          model: modelName,
-          temperature: 0.3,
-          max_tokens: 150,
-          messages: summaryPrompt
-        });
-        summary = summaryResp.choices && summaryResp.choices[0] && summaryResp.choices[0].message && summaryResp.choices[0].message.content
-          ? summaryResp.choices[0].message.content.trim()
-          : '';
-      } catch (e) {
-        summary = '';
-      }
-    }
-    // 4. Build messages array for OpenAI from updatedHistory, injecting summary and user profile if present
-    let messages = [{ role: 'system', content: systemPrompt }];
-    if (summary) {
-      messages.push({ role: 'system', content: `Conversation summary so far: ${summary}` });
-    }
-    if (userProfile && (userProfile.skinType || userProfile.favoriteBrand || userProfile.productType || userProfile.attribute || userProfile.concern)) {
-      let profileStr = 'User preferences:';
-      if (userProfile.skinType) profileStr += ` Skin type: ${userProfile.skinType}.`;
-      if (userProfile.favoriteBrand) profileStr += ` Favorite brand: ${userProfile.favoriteBrand}.`;
-      if (userProfile.productType) profileStr += ` Product type: ${userProfile.productType}.`;
-      if (userProfile.attribute) profileStr += ` Attribute: ${userProfile.attribute}.`;
-      if (userProfile.concern) profileStr += ` Concern: ${userProfile.concern}.`;
-      messages.push({ role: 'system', content: profileStr });
-    }
-    for (const turn of updatedHistory.slice(-6)) {
-      if (turn.role && turn.content) messages.push({ role: turn.role, content: turn.content });
-    }
-    // Only inject fallback context if this is a product query and no products are found
-    if (isProductIntent(userQ) && mergedProducts.length === 0) {
-      messages.push({ role: 'user', content: 'If you cannot find any matching products, please answer helpfully and conversationally. For example: Sorry, I couldn\'t find any products from that brand in our online catalog right now. Would you like to ask about another product or connect with a team member? If the user asked for a specific brand, you can also suggest similar brands we do carry.' });
-    }
-    
-    // Add specific instruction for "other types" queries
-    if (isProductIntent(userQ) && mergedProducts.length > 0 && userQ.toLowerCase().includes('other')) {
-      messages.push({ role: 'user', content: 'IMPORTANT: The user is asking for "other types" or alternatives. Please mention the different products you see in the Relevant Products section above. Do not say "only soaps" if you see other product types like creams, serums, etc.' });
-    }
-    
-    // Add specific instruction for brand queries
-    if (isProductIntent(userQ) && mergedProducts.length > 0 && userQ.toLowerCase().match(/^[a-z]{2,}$/)) {
-      messages.push({ role: 'user', content: 'IMPORTANT: The user is asking about a specific brand. If you found products that might match what they\'re looking for, mention them. If the products don\'t seem to match their request, be honest about it and suggest alternatives.' });
-    }
-    // 5. Call OpenAI for a natural answer
-    const { openai, FINE_TUNED_MODEL } = require('./chat-reasoning');
-    const modelName = model || 'gpt-4o';
-    let answer = '';
-    try {
-      const resp = await openai.chat.completions.create({
-        model: modelName,
-        temperature: 0.9,
-        max_tokens: 1000,
-        messages
-      });
-      answer = resp.choices && resp.choices[0] && resp.choices[0].message && resp.choices[0].message.content
-        ? resp.choices[0].message.content.trim()
-        : '';
-    } catch (err) {
-      answer = 'Sorry, something went wrong. Please try again later.';
-    }
-    // After getting the bot's answer:
-    updatedHistory.push({ role: 'assistant', content: answer });
-    try {
-      await saveChatHistory(sessionKey, updatedHistory);
-    } catch (e) {
-      console.warn('[ASK] Failed to save chat history:', e.message);
-    }
-    // 6. Return the AI’s answer, merged product results (only for product queries), and updated history
-    res.json({
-      answer,
-      results: isProductIntent(userQ) ? mergedProducts.slice(0, 3) : [],
-      suggestions: require('./chat-reasoning').getDynamicSuggestions(userQ),
-      history: updatedHistory
+    res.json({ answer: answer.choices[0].message.content });
+    if (sessionId) await maybeSummarise(sessionId);
+  } catch (err) {
+    // ───── Better logging ─────
+    console.error('[ASK] OpenAI error', {
+      status:  err.status,
+      message: err.message,
+      body:    err.error,        // most useful
+      stack:   err.stack
     });
-  } catch (e) {
-    console.error('[ASK] fatal:', e);
-    console.error('[ASK] stack:', e.stack);
-    return res.status(500).json({
-      error: 'internal_server_error',
-      message: e?.message ?? 'unexpected_failure'
-    });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -1334,19 +1225,19 @@ app.get('/cart/:cartId', (req, res) => {
                 <strong>Hours:</strong> Mon-Sat 8AM-8PM | Sun 1PM-7PM
               </div>
               <div class="contact-item">
-                <strong>Store:</strong> Tejuosho Ultra Modern Shopping Centre, Yaba, Lagos
+                <strong>Store:</strong> ${config.STORE_ADDRESS}
               </div>
               <div class="contact-item">
                 <strong>Live Chat:</strong> Click the chat button below
               </div>
               <div class="contact-item">
-                <strong>WhatsApp:</strong> +234 818 988 0899 | +234 803 713 3704
+                <strong>WhatsApp:</strong> ${config.WHATSAPP_NUMBER} | ${config.WHATSAPP_NUMBER_2}
               </div>
               <div class="contact-item">
-                <strong>Instagram:</strong> @mamategacosmeticsandspa
+                <strong>Instagram:</strong> ${config.INSTAGRAM_HANDLE}
               </div>
               <div class="contact-item">
-                <strong>Email:</strong> info@shopmamatega.com
+                <strong>Email:</strong> ${config.EMAIL_ADDRESS}
               </div>
             </div>
           </div>
@@ -1439,15 +1330,40 @@ app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 app.use((err, req, res, next) => {
-  logger.error(`Unhandled error: ${err.stack || err}`);
+  console.error('Unhandled error:', err.stack || err);
+  log.error(`Unhandled error: ${err.stack || err}`);
   res.status(500).json({ error: 'Internal server error' });
 });
 
 // ─────────────────────────────────────────────────────────────
 // Start Server
 // ─────────────────────────────────────────────────────────────
+const PORT = process.env.PORT || 5001;
+const processStartTime = Date.now();
+
+// Load carts from storage on startup
+loadCartsFromStorage();
+
 app.listen(PORT, () => {
-    console.log(`🚀 Node.js MamaTega Cosmetics AI Backend running on port ${PORT}`);
+    log.info(`🚀 Node.js MamaTega Cosmetics AI Backend running on port ${PORT}`);
 }); 
+
+function sendTyping(res) {
+  res.write('event: typing\ndata: ' + Date.now() + '\n\n');
+}
+
+async function maybeSummarise(sessionId) {
+  const hist = await redis.lrange(`hist:${sessionId}`, 0, -1);
+  if (hist.length > 0 && hist.length % 10 === 0) {
+    const summary = await openai.chat.completions.create({
+      model: 'gpt-3.5-turbo',
+      messages: [
+        { role: 'system', content: 'Summarise in 3 sentences' },
+        ...hist.map(c => JSON.parse(c))
+      ]
+    });
+    await redis.set(`sum:${sessionId}`, summary.choices[0].message.content);
+  }
+} 
 
 

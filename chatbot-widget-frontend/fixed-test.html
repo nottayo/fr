@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Fixed Widget Test</title>
+</head>
+<body>
+    <h1>Fixed Widget Test</h1>
+    <p>This should work!</p>
+    
+    <!-- Load React first -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <script>
+        // Wait for React to load
+        window.addEventListener('load', function() {
+            console.log('React loaded:', typeof React);
+            console.log('ReactDOM loaded:', typeof ReactDOM);
+            
+            // Now load the widget
+            const script = document.createElement('script');
+            script.src = 'public/chatbot-widget.umd.js';
+            script.onload = function() {
+                console.log('Widget script loaded');
+                console.log('MamaTegaChatbot available:', typeof window.MamaTegaChatbot);
+                
+                if (window.MamaTegaChatbot) {
+                    console.log('Initializing widget...');
+                    window.MamaTegaChatbot.init();
+                } else {
+                    console.error('Widget still not found!');
+                }
+            };
+            script.onerror = function() {
+                console.error('Failed to load widget script');
+            };
+            document.head.appendChild(script);
+        });
+    </script>
+    
+    <link rel="stylesheet" href="public/chatbot-widget.css">
+</body>
+</html> 

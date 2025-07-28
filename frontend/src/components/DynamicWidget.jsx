@@ -10,23 +10,44 @@ const DynamicWidget = ({ onCartUpdate }) => {
   // Monitor cart changes
   useEffect(() => {
     const checkCart = () => {
-      fetch('/cart.js')
-        .then(res => res.json())
-        .then(cart => {
-          const currentCartItems = cart.items || [];
-          setCartItems(currentCartItems);
-          
-          // Only create/update cart page if items exist
-          if (currentCartItems.length > 0) {
-            createOrUpdateCartPage(currentCartItems);
-          } else {
-            setCartId('');
-            setLastUpdateTime(null);
-          }
-        })
-        .catch(error => {
-          console.error('Error fetching cart:', error);
-        });
+      // Check if we're in a local development environment
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      
+      if (isLocal) {
+        // For local development, use empty cart data
+        const mockCart = {
+          items: [],
+          item_count: 0,
+          total_price: 0
+        };
+        setCartItems(mockCart.items);
+        setCartId('');
+        setLastUpdateTime(null);
+        return;
+      }
+      
+      // For production, try to fetch from Shopify
+      // fetch('/cart.js') - Commented out for local development
+      //   .then(res => res.json())
+      //   .then(cart => {
+      //     const currentCartItems = cart.items || [];
+      //     setCartItems(currentCartItems);
+      //     
+      //     // Only create/update cart page if items exist
+      //     if (currentCartItems.length > 0) {
+      //       createOrUpdateCartPage(currentCartItems);
+      //     } else {
+      //       setCartId('');
+      //       setLastUpdateTime(null);
+      //     }
+      //   })
+      //   .catch(error => {
+      //     console.error('Error fetching cart:', error);
+      //     // Fallback to empty cart
+      //     setCartItems([]);
+      //     setCartId('');
+      //     setLastUpdateTime(null);
+      //   });
     };
 
     // Check cart immediately
@@ -44,9 +65,15 @@ const DynamicWidget = ({ onCartUpdate }) => {
     setIsLoading(true);
     try {
       const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const backendUrl = isLocal
-        ? 'http://localhost:5001'
-        : 'https://nodejs-backend-i0tlrhknz-tayos-projects-cec8e285.vercel.app';
+      
+      // For local development, skip cart page creation
+      if (isLocal) {
+        console.log('Local development: Skipping cart page creation');
+        setIsLoading(false);
+        return;
+      }
+      
+      const backendUrl = 'https://nodejs-backend-i0tlrhknz-tayos-projects-cec8e285.vercel.app';
       
       // Set CART_API_URL to Vercel backend
       const CART_API_URL = `${backendUrl}/api/cart/create`;

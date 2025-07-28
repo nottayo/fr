@@ -10,9 +10,9 @@ export default defineConfig({
   },
   build: {
     lib: {
-      entry: './src/components/widget-entry.jsx',
-      name: 'MamaTegaChatbot',
-      fileName: 'chatbot-widget',
+      entry: './DynamicCheckout.jsx',
+      name: 'MamaTegaDynamicCheckout',
+      fileName: 'dynamic-checkout-widget',
       formats: ['umd'],
     },
     rollupOptions: {
@@ -24,7 +24,7 @@ export default defineConfig({
         },
       },
     },
-    outDir: 'search-widget',
+    outDir: 'dynamic-checkout-widget',
     emptyOutDir: true,
   },
 }); 

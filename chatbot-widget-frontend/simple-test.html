@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Widget Test</title>
+</head>
+<body>
+    <h1>Simple Widget Test</h1>
+    <p>Check console for errors</p>
+    
+    <!-- Load React first -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Load widget -->
+    <script src="public/chatbot-widget.umd.js"></script>
+    <link rel="stylesheet" href="public/chatbot-widget.css">
+    
+    <script>
+        console.log('Page loaded');
+        console.log('React available:', typeof React);
+        console.log('ReactDOM available:', typeof ReactDOM);
+        console.log('Widget available:', typeof window.MamaTegaChatbot);
+        
+        if (window.MamaTegaChatbot) {
+            console.log('Initializing widget...');
+            window.MamaTegaChatbot.init();
+        } else {
+            console.error('Widget not found!');
+        }
+    </script>
+</body>
+</html> 
