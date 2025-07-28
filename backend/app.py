@@ -2175,6 +2175,55 @@ def ask():
                 "source": "price_difference_faq"
             })
 
+        # ── NIACINAMIDE QUICK PATH ───────────────────────────────────
+        if "niacinamide" in normalized_query:
+            nia_products = [
+                p for p in products
+                if "niacinamide" in p.get("title", "").lower() or
+                   "niacinamide" in (" ".join(p.get("tags", [])) if isinstance(p.get("tags", []), list) else p.get("tags", "").lower())
+            ]
+            nia_products = _dedupe_by_title(nia_products)[:5]
+            if nia_products:
+                titles = format_numbered_list([p.get("title", "") for p in nia_products])
+                last_results[session_id] = nia_products
+                return jsonify({
+                    "answer": f"Here are some popular niacinamide products we carry:\n{titles}",
+                    "products": [
+                        {
+                            "title": p.get("title", ""),
+                            "handle": p.get("handle", ""),
+                            "price": p.get("price"),
+                            "vendor": p.get("vendor", ""),
+                            "url": f"https://{SHOPIFY_DOMAIN}/products/{p.get('handle', '')}"
+                        } for p in nia_products
+                    ],
+                    "source": "niacinamide_quickpath"
+                })
+
+        # ── SHIPPING OUTSIDE NIGERIA FAQ ──────────────────────────────
+        if any(kw in normalized_query for kw in ["ship abroad", "ship outside", "international shipping", "outside nigeria", "outside naija", "deliver outside"]):
+            answer = (
+                "Shipping outside Nigeria is handled on a case-by-case basis at the store level. "
+                "Please WhatsApp us on 0818 988 0899 or visit in-store to arrange international delivery options."
+            )
+            return jsonify({
+                "answer": answer,
+                "products": [],
+                "source": "shipping_outside_faq"
+            })
+
+        # ── DOMAIN SCOPE GUARD ────────────────────────────────────────
+        allowed_topics = [
+            "skin", "skincare", "hair", "haircare", "personal care", "makeup", "cosmetic", "cosmetics",
+            "spa", "body", "fragrance", "home", "home care", "body care", "beauty"
+        ]
+        if not any(tok in normalized_query for tok in allowed_topics):
+            return jsonify({
+                "answer": "I’m sorry—I'm only able to answer questions about skincare, haircare, personal care, makeup, home products, cosmetics and spa services. Could I help you with something in those areas?",
+                "products": [],
+                "source": "out_of_domain_guard"
+            })
+
         # --- SYSTEM PROMPT AND PRODUCT TITLE INJECTION FOR GPT CALL ---
         # Try to extract brand and category from context or query
         last_brand_for_filter = last_brand_hit.get(session_id) or matched_brand
