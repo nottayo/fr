@@ -1,10 +1,12 @@
+// vite.config.js
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+
 export default defineConfig({
   plugins: [
     react({
-      jsxRuntime: 'classic', // Force classic runtime for React
+      jsxRuntime: 'classic',
     })
   ],
   build: {
@@ -15,7 +17,6 @@ export default defineConfig({
       formats: ['umd'],
     },
     rollupOptions: {
-      // Make sure to externalize deps that shouldn't be bundled
       external: ['react', 'react-dom'],
       output: {
         globals: {
@@ -32,10 +33,6 @@ export default defineConfig({
     'process.env.NODE_ENV': '"production"',
   },
   esbuild: {
-    jsx: 'react', // Force classic runtime for UMD compatibility
+    jsx: 'react',
   },
 });
-
-
-
-

@@ -675,21 +675,17 @@ export default function Chatbot() {
   };
 
   // Add at the top of the Chatbot component (after other useState calls)
-  const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [confirm, setConfirm] = useState(null);
 
   // Add helpers for open/close/confirm
   function askClearHistory() {
-    setShowClearConfirm(true);
+    setShowConversationMenu(false);
+    doClearHistory();
   }
   function doClearHistory() {
     setConversationHistory([]);
-    setShowClearConfirm(false);
     setShowConversationMenu(false);
     localStorage.removeItem('chat_user_name');
-  }
-  function cancelClear() {
-    setShowClearConfirm(false);
   }
 
   // Replace the native prompt in clearAllHistory
@@ -709,13 +705,11 @@ export default function Chatbot() {
   const handleConfirmClearAll = () => {
     setConversationHistory([]);
     setShowConversationMenu(false);
-    setShowClearConfirm(false);
     localStorage.removeItem('chat_user_name');
   };
 
   // Add a handler for cancel
   const handleCancelClearAll = () => {
-    setShowClearConfirm(false);
   };
 
   const handleCloseWidget = () => {
@@ -768,7 +762,7 @@ export default function Chatbot() {
       setIsExciting(true);
     } else {
       // General cart message if no specific new items
-      setBubbleText('Helllllllloooooo! 👋');
+      setBubbleText('Helllllllloooooo! 🙋🏾‍♀️');
       setIsExciting(true);
     }
   };
@@ -777,7 +771,7 @@ export default function Chatbot() {
   const updateExistingCartMessage = async (cartItems, newItems = []) => {
     try {
       // Create or update cart page
-      const response = await fetch(`https://nodejs-backend-k62kkpxg3-tayos-projects-cec8e285.vercel.app/api/cart/create`, {
+      const response = await fetch(`https://skincare-ai-backend-l4yh.onrender.com/api/cart/create`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1080,7 +1074,7 @@ export default function Chatbot() {
     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const API_BASE = isLocal
       ? 'http://localhost:5050'
-      : 'https://nodejs-backend-k62kkpxg3-tayos-projects-cec8e285.vercel.app';
+      : 'https://skincare-ai-backend-l4yh.onrender.com';
     const API_URL = `${API_BASE}/ask`;
 
     // Generate chat ID for this conversation
@@ -1281,7 +1275,8 @@ export default function Chatbot() {
 
   // Clear Current Chat: prompt, then clear without saving to history
   function clearCurrentChat() {
-    setConfirmClearChat(true);
+    setShowConversationMenu(false);
+    doClearCurrentChat();
   }
   function doClearCurrentChat() {
     localStorage.removeItem('chat_messages');
@@ -1358,7 +1353,7 @@ export default function Chatbot() {
                       <button onClick={clearCurrentChat} className="dropdown-item">
                         <span>✏</span> Clear Current Chat
                       </button>
-                      <button onClick={clearAllHistory} className="dropdown-item clear-all">
+                      <button onClick={askClearHistory} className="dropdown-item clear-all">
                         <span>🗑</span> Clear All History
                       </button>
                       {conversationHistory.length > 0 && (
@@ -1569,23 +1564,14 @@ export default function Chatbot() {
           </div>
         </div>
       )}
-      <ConfirmDialog
-        open={!!confirm}
-        text={confirm?.msg}
-        onOk={confirm?.onOK}
-        onCancel={() => setConfirm(null)}
-      />
-      {/* Add confirm dialog for clear current chat */}
-      <ConfirmDialog
-        open={confirmClearChat}
-        text={"Clear the current chat? This cannot be undone."}
-        onOk={doClearCurrentChat}
-        onCancel={cancelClearCurrentChat}
-      />
+      {!!confirm && (
+        <ConfirmDialog
+          open={true}
+          text={confirm.msg}
+          onOk={confirm.onOK}
+          onCancel={() => setConfirm(null)}
+        />
+      )}
     </div>
   );
 }
-
-
-
-
