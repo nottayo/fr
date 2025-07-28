@@ -1715,6 +1715,35 @@ def ask():
                 "source": "special_aunt_jackie_quickpath"
             })
 
+        # ── COSRX CREAM QUICK PATH ────────────────────────────────
+        if re.search(r"\bcosrx\b", normalized_query) and re.search(r"\bcream\b", normalized_query):
+            logger.info("[PRODUCT_PATH] Cosrx cream quickpath used")
+            cosrx_creams = [
+                p for p in products
+                if "cosrx" in (p.get("vendor", "") or "").lower() or "cosrx" in p.get("brand", "").lower()
+            ]
+            # Further filter by cream keywords
+            cream_kw = ["cream", "lotion", "moisturizer", "moisturiser"]
+            cosrx_creams = [p for p in cosrx_creams if any(k in p.get("title", "").lower() for k in cream_kw) or any(k in (p.get("category", "") or "").lower() for k in cream_kw)]
+            cosrx_creams = _dedupe_by_title(cosrx_creams)
+            if cosrx_creams:
+                display = cosrx_creams[:5]
+                last_results[session_id] = display
+                titles = format_numbered_list([p.get("title", "") for p in display])
+                return jsonify({
+                    "answer": f"Here are some COSRX creams we carry:\n{titles}\nLet me know which one you’d like more info on!",
+                    "products": [
+                        {
+                            "title": p.get("title", ""),
+                            "handle": p.get("handle", ""),
+                            "price": p.get("price"),
+                            "vendor": p.get("vendor", ""),
+                            "url": f"https://{SHOPIFY_DOMAIN}/products/{p.get('handle', '')}"
+                        }
+                        for p in display
+                    ],
+                    "source": "special_cosrx_cream_quickpath"
+                })
         # ── SPECIAL MEN PRODUCTS QUICK PATH ────────────────────────────────
         if re.search(r"\bmen\b", normalized_query):
             logger.info("[PRODUCT_PATH] Special 'men' quickpath used")
