@@ -774,7 +774,7 @@
   color: #888;
 }
 .ask-btn {
-  background: #23232a !important;
+  background: #000000 !important;
   color: #fff !important;
   border-radius: 20px !important;
   border: 1px solid #333 !important;
@@ -1708,7 +1708,7 @@ div.chatbot-bubble {
   padding: 8px 14px !important;
   border-radius: 18px !important;
   text-align: left !important;
-  background: #23232a !important;
+  background: #000000 !important;
   border: 1px solid #333 !important;
   color: #fff !important;
   position: relative !important;
