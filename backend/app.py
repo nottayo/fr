@@ -578,7 +578,8 @@ def is_best_product_query(text: str) -> bool:
     text = text.lower()
     return (
         ('best' in text or 'top' in text) and (
-            'soap' in text or 'product' in text or 'serum' in text or 'cream' in text or 'lotion' in text
+            'soap' in text or 'serum' in text or 'cream' in text or 'lotion' in text or
+            'body wash' in text or 'bodywash' in text or 'mascara' in text or 'product' in text
         )
     )
 
