@@ -2083,6 +2083,33 @@ def ask():
             if session_id not in chat_histories:
                 chat_histories[session_id] = {}
             chat_histories[session_id]['last_brand_hit'] = matched_brand
+            # ── MULTI-BRAND QUICK PATH ────────────────────────────────
+            brands_in_q = [b for b in known_brands if f" {b.lower()} " in f" {normalized_query} "]
+            brands_in_q = list(dict.fromkeys(brands_in_q))
+            if len(brands_in_q) > 1:
+                logger.info(f"[PRODUCT_PATH] Multi-brand quickpath for brands: {brands_in_q}")
+                combined_products = []
+                sections = []
+                for br in brands_in_q[:3]:
+                    prods = list_products_for_brand(br, n=3)
+                    if not prods:
+                        prods = find_products_by_text(br, limit=3)
+                    prods = _dedupe_by_title(prods)
+                    combined_products.extend(prods)
+                    if prods:
+                        section_titles = format_numbered_list([p.get("title", "") for p in prods])
+                        sections.append(f"{br.title()}\n{section_titles}")
+                if combined_products:
+                    last_results[session_id] = combined_products
+                    answer_text = "Here are some options for the brands you asked about:\n\n" + "\n\n".join(sections)
+                else:
+                    answer_text = "I couldn’t find any matching products for those brands right now. Anything else I can help with?"
+                return jsonify({
+                    "answer": answer_text,
+                    "products": combined_products,
+                    "source": "multi_brand_quickpath"
+                })
+
             # Handle single-word/short queries that are just a brand name like 'neutrogena?' or 'cosrx'
             if norm_query == normalize(matched_brand):
                 # First try loading from our CSV inventory
@@ -2121,10 +2148,14 @@ def ask():
                         for p in prods
                     ]
                 count = len(items)
-                titles = format_numbered_list([item["title"] for item in items])
+                if count:
+                    titles = format_numbered_list([item["title"] for item in items])
+                    answer_text = f"Yes, we carry {matched_brand.title()}. Here are {count} items:\n{titles}\nWhich one do you want?"
+                else:
+                    answer_text = f"We carry {matched_brand.title()}, but it looks like those items are out of stock right now. Anything else I can help you find?"
                 last_results[session_id] = items
                 return jsonify({
-                    "answer": f"Yes, we carry {matched_brand.title()}. Here are {count} items:\n{titles}\nWhich one do you want?",
+                    "answer": answer_text,
                     "products": items,
                     "source": "brand_short_query"
                 })
