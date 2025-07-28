@@ -2159,6 +2159,22 @@ def ask():
                     "products": items,
                     "source": "brand_short_query"
                 })
+        # ── PRICE DIFFERENCE FAQ QUICK PATH ───────────────────────────
+        if any(kw in normalized_query for kw in [
+            "price differ", "prices differ", "different price", "price different",
+            "price is different", "prices are different", "store price", "in-store price"
+        ]):
+            explanation = (
+                "Our online catalog is for browsing convenience. Prices shown here can lag behind our in-store tags "
+                "because we update them manually and foreign-exchange rates shift often. For the most current price, "
+                "please check at the counter or message us on WhatsApp."
+            )
+            return jsonify({
+                "answer": explanation,
+                "products": [],
+                "source": "price_difference_faq"
+            })
+
         # --- SYSTEM PROMPT AND PRODUCT TITLE INJECTION FOR GPT CALL ---
         # Try to extract brand and category from context or query
         last_brand_for_filter = last_brand_hit.get(session_id) or matched_brand
