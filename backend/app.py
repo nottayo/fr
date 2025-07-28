@@ -1137,10 +1137,12 @@ def list_products_for_brand(brand: str, n: int = 5):
     b = brand.lower()
     matches = []
     for p in products:
-        vendor = p.get("vendor", "") or p.get("brand", "")
-        title = p.get("title", "")
-        print(f"[DEBUG] Comparing: b='{b}' vs vendor='{vendor.lower().strip()}' vs title='{title.lower().strip()}'")
-        if b in vendor.lower().strip() or b in title.lower().strip():
+        vendor = (p.get("vendor", "") or p.get("brand", "")).lower()
+        title = p.get("title", "").lower()
+        tags_field = p.get("tags", [])
+        tags = (" ".join(tags_field) if isinstance(tags_field, list) else tags_field).lower()
+        body = (p.get("body_html") or p.get("description") or "").lower()
+        if any(b in field for field in [vendor, title, tags, body]):
             matches.append(p)
     matches = _dedupe_by_title(matches)
     random.shuffle(matches)
