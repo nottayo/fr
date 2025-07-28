@@ -210,10 +210,9 @@ last_product_hit = {}  # session_id -> product string
 
 # Generic category words that should NOT be treated as brands (avoid “Dr. Moisturizing”, etc.)
 GENERIC_CATEGORY_TERMS = {
-    "soap","soaps","moisturizer","moisturiser","lotion","serum","cleanser","toner","mask",
-    "shampoo","conditioner","deodorant","perfume","fragrance","body wash","bodywash",
-    "cream","oil","spray","wipe","wipes",
-    "men","mens"
+    "soap", "soaps", "serum", "cream", "lotion", "cleanser", "toner", "mask", "shampoo", "conditioner",
+    "deodorant", "perfume", "fragrance", "body wash", "bodywash", "oil", "spray", "wipe", "wipes", "moisturizer",
+    "moisturiser", "hair cream", "hair creams", "hair styling cream"
 }
 
 # Cart storage - persistent JSON file
@@ -579,7 +578,7 @@ def is_best_product_query(text: str) -> bool:
     return (
         ('best' in text or 'top' in text) and (
             'soap' in text or 'serum' in text or 'cream' in text or 'lotion' in text or
-            'body wash' in text or 'bodywash' in text or 'mascara' in text or 'moisturizer' in text or 'moisturiser' in text or 'moisturisers' in text or 'product' in text
+            'body wash' in text or 'bodywash' in text or 'mascara' in text or 'moisturizer' in text or 'moisturiser' in text or 'moisturisers' in text or 'hair cream' in text or 'hair creams' in text or 'hair styling cream' in text or 'product' in text
         )
     )
 
