@@ -363,6 +363,27 @@ behavior_rules = load_behavior_rules(BEHAVIOR_RULES_PATH)
 # Flask app setup
 # ──────────────────────────────────────────────────────────────────────────────
 app = Flask(__name__)
+
+# ── Global safeguard: ensure every JSON response from /ask has a non-blank `answer` ──
+@app.after_request
+def _ensure_answer(resp):
+    try:
+        if (
+            resp.content_type.startswith("application/json") and
+            resp.direct_passthrough is False
+        ):
+            data = json.loads(resp.get_data(as_text=True) or "{}")
+            if isinstance(data, dict) and "answer" in data:
+                if not str(data.get("answer", "")).strip():
+                    data["answer"] = "I'm sorry, I didn't catch that. Could you please rephrase?"
+                    resp.set_data(json.dumps(data))
+    except Exception as e:
+        # Don't block response on errors here; just log.
+        try:
+            logger.error("ensure_answer middleware error: %s", e)
+        except Exception:
+            pass
+    return resp
 CORS(app, resources={
     r"/ask": {"origins": "*"},
     r"/api/cart/*": {"origins": "*"},
@@ -1699,28 +1720,32 @@ def ask():
             logger.info("[PRODUCT_PATH] Special 'men' quickpath used")
             men_products = [
                 p for p in products
-                if "men" in (p.get("tags","") or "").lower()
-                   or "men" in p.get("title","").lower()
+                if "men" in (p.get("tags", "") or "").lower()
+                   or "men" in (p.get("category", "") or "").lower()
+                   or "men" in p.get("title", "").lower()
+                   or "men" in (p.get("vendor", "") or "").lower()
             ]
             men_products = _dedupe_by_title(men_products)
-            random.shuffle(men_products)
-            display = men_products[:5]
-            last_results[session_id] = display
-            titles = format_numbered_list([p.get("title", "") for p in display])
-            return jsonify({
-                "answer": f"Here are some products for men:\n{titles}",
-                "products": [
-                    {
-                        "title": p.get("title",""),
-                        "handle": p.get("handle",""),
-                        "price": p.get("price"),
-                        "vendor": p.get("vendor",""),
-                        "url": f"https://{SHOPIFY_DOMAIN}/products/{p.get('handle','')}"
-                    }
-                    for p in display
-                ],
-                "source": "special_men_quickpath"
-            })
+            if men_products:
+                random.shuffle(men_products)
+                display = men_products[:5]
+                last_results[session_id] = display
+                titles = format_numbered_list([p.get("title", "") for p in display])
+                return jsonify({
+                    "answer": f"Here are some products for men:\n{titles}",
+                    "products": [
+                        {
+                            "title": p.get("title", ""),
+                            "handle": p.get("handle", ""),
+                            "price": p.get("price"),
+                            "vendor": p.get("vendor", ""),
+                            "url": f"https://{SHOPIFY_DOMAIN}/products/{p.get('handle', '')}"
+                        }
+                        for p in display
+                    ],
+                    "source": "special_men_quickpath"
+                })
+            # If no men-specific products found, fall through to other logic without early return
 
             # ── BEST SOAPS FOR DRY SKIN GPT REASONING QUICK PATH ─────────────────────────────
             if re.search(r'\bbest\b.*\bsoap(?:s)?\b.*\bdry skin\b', normalized_query):
@@ -2198,6 +2223,43 @@ def ask():
             logger.info(f"[DEBUG] Total brands loaded: {len(known_brands)}")
             norm_query = normalize(query.translate(PUNCT_XLATE))
             norm_combined = [normalize(n) for n in combined_names]
+
+            # --- Multi-item carry detection (e.g. "bio balance and arabian perfumes") ---
+            parts = [p.strip() for p in re.split(r"(?:,|&|\\band\\b)", query, flags=re.I) if p.strip()]
+            multi_matches: list[str] = []
+            for part in parts:
+                norm_part = normalize(part.translate(PUNCT_XLATE))
+                if not norm_part:
+                    continue
+                match = difflib.get_close_matches(norm_part, norm_combined, n=1, cutoff=0.6)
+                if match:
+                    matched_name = list(combined_names)[norm_combined.index(match[0])]
+                    multi_matches.append(matched_name)
+
+            # Deduplicate while preserving original order
+            multi_matches = list(dict.fromkeys(multi_matches))
+            logger.info(f"[DEBUG] Multi-item matches: {multi_matches}")
+
+            if len(multi_matches) >= 2:
+                responses: list[str] = []
+                products_resp: list[dict] = []
+                for name in multi_matches:
+                    if name in known_brands:
+                        prods = list_products_for_brand(name, n=5)
+                        if prods:
+                            titles = "\n".join(p["title"] for p in prods)
+                            responses.append(f"Yes, we carry {name.title()}. Here are some items:\n{titles}")
+                            products_resp.extend([
+                                {"title": p.get("title",""), "handle": p.get("handle",""), "price": p.get("price"), "vendor": p.get("vendor","")}
+                                for p in prods
+                            ])
+                        else:
+                            responses.append(f"Yes, we carry {name.title()}.")
+                    else:
+                        # Assume it is a product name
+                        responses.append(f"Yes, we carry {name.title()}.")
+                return jsonify({"answer": " ".join(responses), "products": products_resp, "source": "multi_carry"})
+
             # Special logic: prevent "soap" from being matched to "soda"
             matched_brand = None
             matched_product = None
