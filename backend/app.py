@@ -1902,14 +1902,16 @@ def ask():
                 random.shuffle(cat_products)  # Shuffle before deduplication/slicing
                 cat_products = _dedupe_by_title(cat_products)[:5]
                 last_results[session_id] = cat_products
+                titles = format_numbered_list([p.get("title", "") for p in cat_products])
                 return jsonify({
+                    "answer": f"Here are some {cat} products you might like:\n{titles}",
                     "products": [
                         {
-                            "title": p.get("title",""),
-                            "handle": p.get("handle",""),
+                            "title": p.get("title", ""),
+                            "handle": p.get("handle", ""),
                             "price": p.get("price"),
-                            "vendor": p.get("vendor",""),
-                            "url": f"https://{SHOPIFY_DOMAIN}/products/{p.get('handle','')}"
+                            "vendor": p.get("vendor", ""),
+                            "url": f"https://{SHOPIFY_DOMAIN}/products/{p.get('handle', '')}"
                         } for p in cat_products
                     ],
                     "source": "category_generic_quickpath"
@@ -1930,17 +1932,19 @@ def ask():
                 # Randomly pick 5 soaps so the list varies each time
                 display = random.sample(soap_products, min(5, len(soap_products)))
                 last_results[session_id] = display
+                titles = format_numbered_list([p.get("title", "") for p in display])
                 return jsonify({
+                    "answer": f"Here are some soaps we carry:\n{titles}",
                     "products": [
                         {
                             "title": p.get("title", ""),
                             "handle": p.get("handle", ""),
                             "price": p.get("price"),
                             "vendor": p.get("vendor", "") or p.get("brand", ""),
-                            "url": f"https://{SHOPIFY_DOMAIN}/products/{p.get('handle','')}"
+                            "url": f"https://{SHOPIFY_DOMAIN}/products/{p.get('handle', '')}"
                         } for p in display
                     ],
-                    "source": "category_soap_dynamic"
+                    "source": "category_soap_quickpath"
                 })
 
             # For other generic categories, fetch products using semantic search.
