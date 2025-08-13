@@ -1356,32 +1356,6 @@ export default function Chatbot() {
                         <span>✏</span> Clear Current Chat
                       </button>
                       <button onClick={askClearHistory} className="dropdown-item clear-all">
-                        <span>🗑</span> Clear All History
-                      </button>
-                      {conversationHistory.length > 0 && (
-                        <>
-                          <div className="dropdown-divider">Recent Conversations</div>
-                          {conversationHistory.map((conv) => (
-                            <button 
-                              key={conv.id} 
-                              onClick={() => loadConversation(conv)} 
-                              className="dropdown-item"
-                            >
-                              <span>💬</span> {conv.title}
-                            </button>
-                          ))}
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="chat-messages" ref={chatContainerRef}>
-            {/* 30s timeout fallback message */}
-            {timeoutWarning && (
-              <div className="bot-bubble" style={{marginBottom:16}}>
                 We’re a bit busy at the moment.
               </div>
             )}
